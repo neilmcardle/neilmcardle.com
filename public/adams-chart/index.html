@@ -265,11 +265,14 @@
     padding: 0; border-radius: var(--radius-pill);
     font-variant-numeric: tabular-nums; z-index: 3;
   }
+  /* Centred in the 40px pill; inside, the year and its count share a baseline. Baseline
+     alignment on the button itself put both at the top of the pill. */
   .now-show {
-    display: flex; align-items: baseline; gap: var(--space-2); height: 40px;
+    display: flex; align-items: center; height: 40px;
     padding: 0 var(--space-4); color: var(--color-text); font-weight: var(--text-interface-weight);
   }
   .now-show::before { inset: -2px 0; }
+  .now-text { display: flex; align-items: baseline; gap: var(--space-2); }
   .now b { color: var(--color-ink); font-weight: var(--weight-subject); font-size: 16px; }
   .now-form { margin: 0; }
   .now:has(.now-form:not([hidden])) { border-radius: var(--radius-media); }
@@ -414,7 +417,7 @@
   <canvas id="data-layer" hidden aria-hidden="true"></canvas>
   <div class="now-line" id="now-line" role="slider" tabindex="0" aria-label="Move through time" aria-valuemin="-4004" aria-valuemax="1881" aria-orientation="horizontal" title="Drag to move through time" hidden></div>
   <div class="now raised" id="now" hidden>
-    <button type="button" class="now-show" id="now-show" aria-label="Go to a year" title="Click to type a year (G). Drag to move through time."><b id="now-year"></b><span id="now-am"></span></button>
+    <button type="button" class="now-show" id="now-show" aria-label="Go to a year" title="Click to type a year (G). Drag to move through time."><span class="now-text"><b id="now-year"></b><span id="now-am"></span></span></button>
     <form class="now-form" id="now-form" hidden>
       <label class="sr-only" for="now-input">Go to a year</label>
       <input id="now-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="1066, 650 BC, 4004 BC">
