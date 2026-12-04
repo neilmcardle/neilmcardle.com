@@ -832,3 +832,167 @@
     transition-delay: 0ms;
   }
 }
+.gx .frame {
+  padding: 0;
+  overflow: hidden;
+}
+.gx .window {
+  height: min(760px, 78vh);
+  overflow-y: auto;
+  padding: 48px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.gx .window:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+.gx .note {
+  margin-bottom: 32px;
+}
+.gx .note h3 {
+  font: 600 16px/1.5 var(--sans);
+  margin: 0 0 8px;
+}
+.gx .note ul {
+  margin: 0;
+  padding-left: 20px;
+  color: rgba(236, 236, 236, 0.72);
+}
+.gx .note li {
+  margin: 0 0 6px;
+  padding-left: 4px;
+}
+.gx .note li::marker {
+  color: var(--muted);
+}
+.gx .note ul ul {
+  margin-top: 6px;
+  list-style: circle;
+}
+.gx .note + .steps {
+  margin-top: 48px;
+}
+.gx .note ul {
+  list-style: disc;
+}
+.gx .note ul ul {
+  list-style: circle;
+}
+.gx .window {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 40px,
+    #000 calc(100% - 40px),
+    transparent 100%
+  );
+}
+.gx .bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: #252525;
+}
+.gx .bar b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.gx .dots {
+  display: flex;
+  gap: 6px;
+}
+.gx .dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+.gx .window .mtitle {
+  font: 600 22px/1.3 var(--sans);
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+}
+.gx .mmeta {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 40px;
+}
+.gx .window {
+  height: min(720px, 74vh);
+}
+.gx .window {
+  position: relative;
+}
+.gx .steps .item {
+  padding-left: 32px;
+}
+.gx .steps .item::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 33px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.gx .steps h2 + .item {
+  padding-top: 0;
+}
+.gx .steps h2 + .item::before {
+  top: 9px;
+}
+.gx .steps h2 {
+  margin-bottom: 8px;
+}
+.gx .to-top {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  transition: color 0.16s var(--ease);
+}
+.gx .to-top svg {
+  width: 12px;
+  height: 12px;
+}
+.gx .finish-done .to-top {
+  margin-left: auto;
+}
+.gx .finish-done .to-top svg {
+  width: 12px;
+  height: 12px;
+  color: inherit;
+}
+.gx .frame {
+  scroll-margin-top: 24px;
+}
+.gx .after {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px -24px 0 0;
+}
+.gx .after .to-top {
+  margin-left: 0;
+  opacity: 0;
+  transition:
+    opacity var(--t-out) var(--ease),
+    color 0.16s var(--ease);
+}
+.gx .after .to-top.on {
+  opacity: 1;
+  transition-duration: var(--t-in), 0.16s;
+  transition-delay: 96ms, 0s;
+}
+.gx .after .to-top svg {
+  width: 12px;
+  height: 12px;
+}

@@ -27,3 +27,49 @@ export const SAMPLE_TRANSCRIPT = `[00:12] Priya: Okay, let's start. Pricing page
 [17:52] Me: I'll do it. Actually, Dana, can you take that? You're in their standup.
 [18:01] Dana: Sure, I'll tell them Thursday.
 [18:20] Priya: Good. That's it. Thanks all.`;
+
+export type NoteSection = {
+  heading: string;
+  points: { text: string; sub?: string[] }[];
+};
+
+export const SAMPLE_NOTES: NoteSection[] = [
+  {
+    heading: "Plan picker test",
+    points: [
+      {
+        text: "Last round, two of three people picked Pro without reading what was in it",
+        sub: ["Dana: they gave up, because the comparison table is too long"],
+      },
+      {
+        text: "The deck still has the old numbers; Dana needs the new ones for the picker copy",
+      },
+    ],
+  },
+  {
+    heading: "Annual discount",
+    points: [
+      { text: "Still undecided, and now blocking the launch copy" },
+      {
+        text: "Tom suggested 20%, the usual; Dana pushed back on copying everyone else",
+      },
+      {
+        text: "Not decided in the room; churn by plan would help",
+      },
+    ],
+  },
+  {
+    heading: "Launch",
+    points: [
+      { text: "Support need to hear about the new prices before launch" },
+      { text: "Tax options: finance already has them, so no write-up" },
+      {
+        text: "Raised in passing: the FAQ, whether legal sees the refund line, whether Stripe handles tax",
+      },
+    ],
+  },
+  {
+    heading: "Parked",
+    points: [{ text: "A free tier, not now" }, { text: "Pro as a plan name" }],
+  },
+];

@@ -1,7 +1,8 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Calendar } from "./Calendar";
 import SAMPLE_RESULT from "./_lib/sample-result.json";
+import { SAMPLE_NOTES } from "./_lib/sample";
 import type { Item, Result } from "./_lib/schema";
 
 type State = "open" | "kept" | "dropped";
@@ -49,6 +50,28 @@ export function Demo() {
   }, []);
 
   const closeCal = useCallback(() => setCal(null), []);
+
+  const win = useRef<HTMLDivElement>(null);
+  const steps = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const w = win.current;
+    const s = steps.current;
+    if (!w || !s) return;
+    let moved = false;
+    const go = () => {
+      if (moved) return;
+      w.scrollTop = s.offsetTop - 96;
+    };
+    const stop = () => (moved = true);
+    go();
+    document.fonts.ready.then(() => requestAnimationFrame(go));
+    w.addEventListener("wheel", stop, { once: true, passive: true });
+    w.addEventListener("touchstart", stop, { once: true, passive: true });
+    return () => {
+      w.removeEventListener("wheel", stop);
+      w.removeEventListener("touchstart", stop);
+    };
+  }, []);
 
   function item(r: Row, i: number) {
     const people = Array.from(
@@ -197,67 +220,137 @@ export function Demo() {
 
   return (
     <section aria-label="Demo">
-      <p className="eyebrow">Example meeting, 18 minutes</p>
-      <p className="mtitle">{meta.title}</p>
-      <div className="meta">
-        {meta.attendees.length > 0 && (
-          <span>Attendees: {meta.attendees.join(", ")}</span>
-        )}
+      <div className="frame">
+        <div className="bar" aria-hidden>
+          <span className="dots">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>
+            <b>Granary</b> · Example meeting
+          </span>
+        </div>
+        <div
+          className="window"
+          ref={win}
+          tabIndex={0}
+          aria-label="Meeting notes"
+          onScroll={() => cal && setCal(null)}
+        >
+          <h2 className="mtitle">{meta.title}</h2>
+          <p className="mmeta">{meta.attendees.join(", ")} · 18 minutes</p>
+
+          {SAMPLE_NOTES.map((n) => (
+            <div className="note" key={n.heading}>
+              <h3>{n.heading}</h3>
+              <ul>
+                {n.points.map((p) => (
+                  <li key={p.text}>
+                    {p.text}
+                    {p.sub && (
+                      <ul>
+                        {p.sub.map((x) => (
+                          <li key={x}>{x}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <section
+            ref={steps}
+            className={`steps${sent ? " is-sent" : ""}`}
+            aria-label="Next steps"
+          >
+            <h2 id="steps-h">Next steps</h2>
+            {shown.length === 0 && (
+              <p className="status">No commitments in this meeting.</p>
+            )}
+            {shown.map((r, i) => item(r, i))}
+          </section>
+
+          {shown.length > 0 && (
+            <div className={`finish${sent ? " is-sent" : ""}`}>
+              <div className="finish-ask" inert={sent}>
+                <button
+                  className="primary"
+                  disabled={left > 0 || good.length === 0}
+                  onClick={() => setSent(true)}
+                >
+                  Send to-dos to the team
+                </button>
+                <span className="status">
+                  {left > 0
+                    ? `${left} still to check`
+                    : good.length === 0
+                      ? "Nothing marked good"
+                      : ""}
+                </span>
+              </div>
+              <div className="finish-done" role="status" inert={!sent}>
+                {sent && (
+                  <>
+                    <svg
+                      viewBox="0 0 18 18"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      aria-hidden
+                    >
+                      <circle cx="9" cy="9" r="7.25" />
+                      <path d="M5.75 9.25l2.25 2.25 4.25-4.5" />
+                    </svg>
+                    <span>
+                      Sent to{" "}
+                      {meta.attendees.filter((a) => a !== "Me").join(", ")}
+                    </span>
+                    <button className="plain" onClick={() => setSent(false)}>
+                      Edit
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
-      <section
-        className={`steps${sent ? " is-sent" : ""}`}
-        aria-label="Next steps"
-      >
-        <h2 id="steps-h">Next steps</h2>
-        {shown.length === 0 && (
-          <p className="status">No commitments in this meeting.</p>
-        )}
-        {shown.map((r, i) => item(r, i))}
-      </section>
-
-      {shown.length > 0 && (
-        <div className={`finish${sent ? " is-sent" : ""}`}>
-          <div className="finish-ask" inert={sent}>
-            <button
-              className="primary"
-              disabled={left > 0 || good.length === 0}
-              onClick={() => setSent(true)}
-            >
-              Send to-dos to the team
-            </button>
-            <span className="status">
-              {left > 0
-                ? `${left} still to check`
-                : good.length === 0
-                  ? "Nothing marked good"
-                  : ""}
-            </span>
-          </div>
-          <div className="finish-done" role="status" inert={!sent}>
-            {sent && (
-              <>
-                <svg
-                  viewBox="0 0 18 18"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  aria-hidden
-                >
-                  <circle cx="9" cy="9" r="7.25" />
-                  <path d="M5.75 9.25l2.25 2.25 4.25-4.5" />
-                </svg>
-                <span>
-                  Sent to {meta.attendees.filter((a) => a !== "Me").join(", ")}
-                </span>
-                <button className="plain" onClick={() => setSent(false)}>
-                  Edit
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      <div className="after">
+        <button
+          className={`plain to-top${sent ? " on" : ""}`}
+          inert={!sent}
+          onClick={() => {
+            const w = win.current;
+            if (!w) return;
+            const behavior = matchMedia("(prefers-reduced-motion: reduce)")
+              .matches
+              ? "auto"
+              : "smooth";
+            const top = 0;
+            const inner = () => w.scrollTo({ top: 0, behavior });
+            if (Math.abs(top - scrollY) < 2) return inner();
+            if ("onscrollend" in window)
+              addEventListener("scrollend", inner, { once: true });
+            else setTimeout(inner, behavior === "smooth" ? 500 : 0);
+            window.scrollTo({ top, behavior });
+          }}
+        >
+          Back to top
+          <svg
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden
+          >
+            <path d="M6 10V2.5M2.5 6L6 2.5 9.5 6" />
+          </svg>
+        </button>
+      </div>
 
       {cal && calRow && (
         <Calendar

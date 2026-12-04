@@ -27,17 +27,10 @@ export default function Page() {
           transcript.
         </p>
 
-        <div className="frame">
-          <Demo />
-        </div>
+        <Demo />
 
         <section className="study" aria-labelledby="real">
           <h2 id="real">Demo transcript</h2>
-          <p>
-            The example meeting is made up, written to include the cases that
-            trip extraction up: a task that&rsquo;s reassigned, one that&rsquo;s
-            cancelled, an agreement nobody owns, and several hedges.
-          </p>
           <Transcript text={SAMPLE_TRANSCRIPT} />
           <p>
             Built with my own interface rules,{" "}
