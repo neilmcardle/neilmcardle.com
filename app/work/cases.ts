@@ -24,6 +24,11 @@ export const CASES: Record<string, { overview: string; when: string }> = {
       "I designed and built DoodleWire, a phone sketchpad for interface ideas. Draw a screen with your finger, and the ink snaps into a clean low-fidelity wireframe on an 8pt grid. Share it as an image, as a spec for AI tools or as a single HTML file.",
     when: "2026",
   },
+  "adams-chart": {
+    overview:
+      "I turned Sebastian Adams' 1881 chart of world history, 4004 BC to 1881 on one long fold-out, into something you can search and scrub through. Claude Code read all 5,305 records off the scan under my direction, each one tied to the spot it came from and checked against the paper.",
+    when: "2026",
+  },
   studio: {
     overview:
       "My homepage is my studio, a painted room you play as me. Click an object and I walk over and talk about the work it stands for. This is how its first screen learned to say who I am, told through the prompts I wrote along the way.",

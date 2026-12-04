@@ -64,6 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "doodlewire",
       "podium",
       "studio",
+      "adams-chart",
     ].map((slug) => ({
       url: `${base}/work/${slug}`,
       lastModified: now,
@@ -108,6 +109,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${base}/explorations/history-of-ui`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${base}/explorations/adams-chart`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.7,

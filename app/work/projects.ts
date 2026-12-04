@@ -1,3 +1,4 @@
+import { ADAMS_CHART } from "./adams-chart/chapters";
 import { AVIS } from "./avis/chapters";
 import { CASES } from "./cases";
 import { COVERLY } from "./coverly/chapters";
@@ -39,4 +40,5 @@ export const PROJECTS: Record<string, Project> = Object.fromEntries([
   make("performance-ui", "Performance UI", PERFORMANCE_UI),
   make("doodlewire", "DoodleWire", DOODLEWIRE),
   make("studio", "The studio", STUDIO),
+  make("adams-chart", "Adams' Synchronological Chart", ADAMS_CHART),
 ]);

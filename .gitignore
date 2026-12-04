@@ -89,3 +89,6 @@ tessera-app/dist/
 docs/makeebook-motion.md
 
 /dist/editor-bundle/
+
+# Adams chart tiles: local copy for development only; online they are served from R2
+/public/adams-chart/tiles/

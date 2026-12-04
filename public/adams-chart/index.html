@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0d0c">
+<title>Adams' Synchronological Chart · Neil McArdle</title>
+<meta name="description" content="Sebastian Adams' 1881 timeline of world history, 4004 BC to 1881, read into searchable data: zoom the scan, scrub through time, find any of 5,300 records.">
+<link rel="canonical" href="https://neilmcardle.com/explorations/adams-chart">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<meta property="og:title" content="Adams' Synchronological Chart · Neil McArdle">
+<meta property="og:description" content="Sebastian Adams' 1881 timeline of world history, 4004 BC to 1881, read into searchable data: zoom the scan, scrub through time, find any of 5,300 records.">
+<meta property="og:url" content="https://neilmcardle.com/explorations/adams-chart">
+<meta property="og:site_name" content="Neil McArdle">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://neilmcardle.com/work/adams-chart/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Adams' Synchronological Chart, zoomed in on 650 BC, with the blue year line and the readout.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@BetterNeil">
+<meta name="twitter:image" content="https://neilmcardle.com/work/adams-chart/share.jpg">
+<link rel="preload" href="/adams-chart/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face {
+    font-family: Inter;
+    src: url("/adams-chart/fonts/InterVariable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter Fallback";
+    src: local("Arial");
+    size-adjust: 107%;
+    ascent-override: 90%;
+  }
+
+  :root {
+    color-scheme: dark;
+    --color-bg: #0d0d0c;
+    --color-raised: #161615;
+    --color-raised-hover: #1d1d1b;
+    --color-ink: #ecebe7;
+    --color-text: #8f8c86;
+    --color-image-ring: rgb(255 255 255 / 0.06);
+    --edge: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.4), 0 2px 4px 0 rgb(0 0 0 / 0.3);
+    --radius-frame: 20px;
+    --radius-media: 10px;
+    --radius-pill: 999px;
+    --inset-frame: 10px;
+    --font-family-sans: Inter, "Inter Fallback", system-ui, sans-serif;
+    --text-interface-size: 13px;
+    --text-interface-weight: 400;
+    --weight-subject: 500;
+    --weight-button: 500;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-4: 16px;
+    --size-button-height: 36px;
+    --size-button-pad: 16px;
+    --size-target: 44px;
+    --size-focus-width: 2px;
+    --size-focus-offset: 2px;
+    --ease-out: cubic-bezier(0.2, 0.8, 0, 1);
+    --duration-enter: 240ms;
+    --duration-exit: 96ms;
+    --duration-loading-delay: 300ms;
+    --duration-press: 160ms;
+    --press-scale: 0.96;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--color-bg); color: var(--color-text);
+    font-family: var(--font-family-sans);
+    font-size: var(--text-interface-size); font-weight: var(--text-interface-weight); line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--color-ink); color: var(--color-bg); }
+  #chart { position: fixed; inset: 0; cursor: grab; }
+  /* While the chart is held: the closed hand, over everything, records included. */
+  #chart.is-grabbing, #chart.is-grabbing * { cursor: grabbing !important; }
+
+  .skeleton {
+    position: fixed; inset: 0; overflow: hidden; pointer-events: none;
+    background: var(--color-raised);
+    display: grid; align-content: center; gap: var(--space-4); padding: 12vh 0;
+    opacity: 0; animation: skeleton-in var(--duration-enter) var(--ease-out) var(--duration-loading-delay) forwards;
+    transition: opacity var(--duration-exit) var(--ease-out);
+  }
+  .skeleton i { display: block; height: 6vh; background: var(--color-raised-hover); }
+  .skeleton i:nth-child(2n) { margin-right: 18vw; }
+  .skeleton i:nth-child(3n) { margin-left: 30vw; }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0; width: 50%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.03), transparent);
+    animation: shimmer 1.6s linear infinite;
+  }
+  .skeleton.done { opacity: 0; animation: none; }
+  @keyframes skeleton-in { to { opacity: 1; } }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(200%); } }
+
+  .raised { background: var(--color-raised); box-shadow: var(--edge); }
+
+  .credit {
+    position: fixed; top: var(--space-4); left: var(--space-4); margin: 0;
+    width: fit-content; max-width: calc(50vw - 160px);
+    padding: var(--space-2) var(--space-4); border-radius: var(--radius-frame);
+    text-wrap: balance;
+  }
+  .credit b { color: var(--color-ink); font-weight: var(--weight-subject); }
+  .credit-source { display: block; }
+  /* Narrower windows: the title keeps to two short lines beside the year, and the scan's
+     credit moves into View (still one click away, as the licence asks). */
+  @media (max-width: 960px) {
+    .credit-source { display: none; }
+    .view-menu .menu-credit { display: block; }
+  }
+  .credit a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+  /* Search: the main way in, top right. */
+  .search {
+    position: fixed; top: var(--space-4); right: var(--space-4); margin: 0;
+    width: min(320px, calc(50vw - 160px)); height: 40px; border-radius: var(--radius-media);
+    display: flex; align-items: center; gap: var(--space-2); padding: 0 12px;
+  }
+  [data-table="open"] .search { width: min(440px, calc(100vw - 32px)); }
+  .search:focus-within { box-shadow: var(--edge), 0 0 0 var(--size-focus-width) var(--color-ink); }
+  .search-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: var(--color-text); stroke-width: 1.5; stroke-linecap: round; }
+  .search input {
+    flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; outline: none;
+    color: var(--color-ink); font: 16px/1 var(--font-family-sans);
+  }
+  .search input::placeholder { color: var(--color-text); }
+  .search kbd {
+    flex: none; font: 13px/1 var(--font-family-sans); color: var(--color-text);
+    padding: var(--space-1) var(--space-2); border-radius: 7px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+  .search:focus-within kbd { display: none; }
+  .hint {
+    position: fixed; left: var(--space-4); margin: 0; pointer-events: none;
+    bottom: calc(var(--space-4) + min(56vw, 860px) * 5347 / 50195 + 2 * var(--inset-frame) + var(--space-2));
+    padding: var(--space-1) 0; text-wrap: balance; text-shadow: 0 1px 2px rgb(0 0 0 / 0.8); color: var(--color-ink);
+    transition: opacity var(--duration-exit) var(--ease-out);
+  }
+  .hint.gone { opacity: 0; }
+
+  .bar {
+    position: fixed; left: var(--space-4); right: var(--space-4); bottom: var(--space-4);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4);
+    pointer-events: none;
+  }
+  .bar > * { pointer-events: auto; }
+
+  .nav-frame { padding: var(--inset-frame); border-radius: var(--radius-frame); }
+  #nav {
+    width: min(56vw, 860px); aspect-ratio: 50195 / 5347;
+    border-radius: var(--radius-media); overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--color-image-ring);
+  }
+
+  .tools { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+  .tool-row { display: flex; align-items: center; gap: var(--space-2); }
+  .view-toggle { height: 44px; padding: 0 20px; }
+  .view-toggle[aria-expanded="true"]::after { opacity: 1; }
+  .group .icon svg, .view-menu svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  /* View: everything that changes how the chart is shown, in one place above its button. */
+  .view-menu {
+    position: absolute; right: 0; bottom: calc(100% + var(--space-2)); width: 260px;
+    max-height: calc(100dvh - 140px); overflow: auto; overscroll-behavior: contain;
+    padding: var(--space-2); border-radius: var(--radius-frame);
+    display: grid; gap: var(--space-1);
+  }
+  .view-menu[hidden] { display: none; }
+  .menu-label { margin: var(--space-2) var(--space-2) 0; color: var(--color-text); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: 2px; border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06); isolation: isolate; }
+  .menu-list { display: grid; margin-top: var(--space-2); padding-top: var(--space-2); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); isolation: isolate; }
+  .menu-list button { text-align: left; }
+  .menu-list button[aria-pressed]::before { content: none; }
+  .menu-list button[aria-pressed="true"] > span::after { content: "  ✓"; color: var(--color-ink); }
+  .menu-list button[aria-pressed="false"] { color: var(--color-ink); }
+  .keys { margin: var(--space-1) 0 0; padding: var(--space-2) 0 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); }
+  .keys summary {
+    position: relative; display: flex; align-items: center; height: var(--size-button-height); padding: 0 var(--size-button-pad);
+    cursor: pointer; color: var(--color-ink); font-weight: var(--weight-button); border-radius: var(--radius-pill);
+  }
+  .keys summary::before { content: ""; position: absolute; inset: calc((var(--size-button-height) - var(--size-target)) / 2) 0; }
+  @media (hover: hover) and (pointer: fine) { .keys summary:hover { background: var(--color-raised-hover); } }
+  .keys summary:focus-visible { outline: var(--size-focus-width) solid var(--color-ink); outline-offset: var(--size-focus-offset); }
+  .keys dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) 12px; margin: var(--space-2) var(--space-4) var(--space-2); }
+  .keys dt { color: var(--color-ink); font-variant-numeric: tabular-nums; }
+  .keys dd { margin: 0; }
+  @media (pointer: coarse) and (hover: none) { .keys { display: none; } }
+  .menu-credit { display: none; margin: var(--space-2); }
+  .menu-credit a { color: inherit; text-underline-offset: 4px; }
+  .group {
+    display: flex; align-items: center; gap: var(--space-1);
+    padding: var(--space-1); border-radius: var(--radius-pill);
+  }
+
+  button {
+    position: relative; appearance: none; border: 0; background: transparent;
+    color: var(--color-ink); font: inherit; font-weight: var(--weight-button);
+    height: var(--size-button-height); min-width: var(--size-button-height);
+    padding: 0 var(--size-button-pad); border-radius: var(--radius-pill);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+    transition: transform var(--duration-press) var(--ease-out);
+  }
+  button.icon { padding: 0; font-size: 16px; }
+  button::before {
+    content: ""; position: absolute; inset: calc((var(--size-button-height) - var(--size-target)) / 2) 0;
+  }
+  button::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: var(--color-raised-hover); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+    opacity: 0; z-index: -1;
+    transition: opacity var(--duration-enter) var(--ease-out);
+  }
+  button > span { position: relative; }
+  .group { isolation: isolate; }
+  @media (hover: hover) and (pointer: fine) {
+    button:hover::after { opacity: 1; }
+  }
+  button:active { transform: scale(var(--press-scale)); }
+  button:focus, a:focus { outline: none; }
+  a:focus-visible { outline: var(--size-focus-width) solid var(--color-ink); outline-offset: var(--size-focus-offset); border-radius: 2px; }
+  button:focus-visible {
+    outline: var(--size-focus-width) solid var(--color-ink);
+    outline-offset: var(--size-focus-offset);
+  }
+
+  .now-line {
+    position: fixed; top: 0; bottom: 0; left: 50%; width: 1px; margin-left: -0.5px;
+    background: #3987e5; box-shadow: 0 0 0 1px rgb(13 13 12 / 0.3);
+    cursor: ew-resize; touch-action: none; outline: none;
+  }
+  /* A 16px grab strip around the 1px line (44px on touch), and a wider line that fades in
+     while it is hovered, held or focused, so it reads as something to take hold of. */
+  .now-line::before { content: ""; position: absolute; inset: 0 -8px; }
+  .now-line::after {
+    content: ""; position: absolute; inset: 0 -1px; background: inherit; border-radius: 2px;
+    opacity: 0; transition: opacity var(--duration-exit) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) { .now-line:hover::after { opacity: 1; transition-duration: var(--duration-enter); } }
+  .now-line.is-scrubbing::after, .now-line:focus-visible::after { opacity: 1; }
+  .now-line:focus-visible { box-shadow: 0 0 0 1px rgb(13 13 12 / 0.3), 0 0 0 4px var(--color-ink); }
+  @media (pointer: coarse) { .now-line::before { inset: 0 -22px; } }
+  html.is-scrubbing, html.is-scrubbing * { cursor: ew-resize !important; user-select: none; }
+  .now {
+    position: fixed; top: var(--space-4); left: 50%; transform: translateX(-50%); margin: 0;
+    display: flex; align-items: baseline; gap: var(--space-2); white-space: nowrap;
+    padding: 0; border-radius: var(--radius-pill);
+    font-variant-numeric: tabular-nums; z-index: 3;
+  }
+  .now-show {
+    display: flex; align-items: baseline; gap: var(--space-2); height: 40px;
+    padding: 0 var(--space-4); color: var(--color-text); font-weight: var(--text-interface-weight);
+  }
+  .now-show::before { inset: -2px 0; }
+  .now b { color: var(--color-ink); font-weight: var(--weight-subject); font-size: 16px; }
+  .now-form { margin: 0; }
+  .now:has(.now-form:not([hidden])) { border-radius: var(--radius-media); }
+  .now-form[hidden], .now-show[hidden], .now-error[hidden] { display: none; }
+  .now-form input {
+    width: 240px; height: 40px; border: 0; border-radius: var(--radius-media); padding: 0 12px;
+    background: var(--color-bg); color: var(--color-ink); font: 16px/1 var(--font-family-sans);
+    outline: var(--size-focus-width) solid var(--color-ink);
+  }
+  .now-error { margin: 6px 12px 4px; color: var(--color-ink); white-space: normal; max-width: 220px; }
+  .now-line[hidden], .now[hidden] { display: none; }
+  button[aria-pressed="false"] { color: var(--color-text); }
+  button[aria-pressed="true"]::after { opacity: 1; }
+  [data-mode="scroll"] .zoom-only { display: none; }
+  #rebuilt-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #rebuilt-layer[hidden] { display: none; }
+  #data-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #data-layer[hidden], .data-tip[hidden] { display: none; }
+  .data-tip {
+    position: fixed; left: 0; top: 0; margin: 0; pointer-events: none; z-index: 5;
+    /* Never wider or taller than the window, whatever the record holds. */
+    max-width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: hidden;
+    padding: var(--space-2) 12px; border-radius: var(--radius-frame); line-height: 1.5;
+  }
+  /* The chart's own text can run to a whole essay (the introduction, the list panels):
+     show the opening lines; the table holds the rest. */
+  .data-tip .quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  /* Marks the record a table row jumped to, until the pointer moves on. */
+  .focus-ring {
+    position: fixed; left: 0; top: 0; pointer-events: none; border-radius: 6px;
+    box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 5px rgb(13 13 12 / 0.6);
+  }
+  .focus-ring[hidden] { display: none; }
+  /* The selection's reading, pinned under its ring until dismissed. */
+  .pin-card {
+    position: fixed; left: 0; top: 0; z-index: 4; margin: 0; display: flex; align-items: flex-start; gap: var(--space-1);
+    max-width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: hidden;
+    padding: var(--space-2) var(--space-1) var(--space-2) 12px; border-radius: var(--radius-frame); line-height: 1.5;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+  .pin-card[hidden], .pin-edge[hidden] { display: none; }
+  .pin-card .pin-text { flex: 1; min-width: 0; }
+  .pin-card p { margin: 0; }
+  .pin-card b { color: var(--color-ink); font-weight: var(--weight-subject); }
+  /* Every card opens at the same compact size: four lines of Adams' words at most. Read more
+     opens the rest; the card then scrolls inside itself if it outgrows the window. */
+  .pin-card .quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  .pin-card.is-open .quote { display: block; -webkit-line-clamp: unset; line-clamp: none; }
+  .pin-card.is-open { overflow: auto; overscroll-behavior: contain; }
+  .pin-more {
+    all: unset; position: relative; display: inline-block; margin-top: var(--space-1); cursor: pointer;
+    color: var(--color-ink); font-weight: var(--weight-button);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  }
+  .pin-more::before { content: ""; position: absolute; inset: -16px -8px -8px; } /* 44px tall, inside the card's padding */
+  .pin-more:focus-visible { outline: var(--size-focus-width) solid var(--color-ink); outline-offset: var(--size-focus-offset); border-radius: 2px; }
+  .pin-more[hidden] { display: none; }
+  .pin-card .flag { display: block; margin-top: var(--space-1); color: var(--color-ink); }
+  .pin-close { flex: none; height: 28px; min-width: 28px; margin-top: -2px; color: var(--color-text); }
+  .pin-close::before { inset: -8px; }
+  .pin-edge { position: fixed; left: 0; top: 0; z-index: 4; }
+  .table-panel tr.is-selected td { background: rgb(255 255 255 / 0.06); }
+  .table-panel tr.is-selected td:first-child { box-shadow: inset 2px 0 0 var(--color-ink), inset 0 1px 0 rgb(255 255 255 / 0.06); }
+  .data-tip b { color: var(--color-ink); font-weight: var(--weight-subject); }
+  .data-tip .flag { display: block; margin-top: var(--space-1); color: var(--color-ink); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Results open under the search box, so the answers appear where the question was typed
+     and the start of time on the left stays in view. */
+  .table-panel {
+    position: fixed; right: var(--space-4); top: calc(var(--space-4) + 40px + var(--space-2)); bottom: 148px; width: min(440px, calc(100vw - 32px));
+    display: flex; flex-direction: column; border-radius: var(--radius-frame); overflow: hidden;
+  }
+  .table-panel[hidden] { display: none; }
+  .table-head { padding: var(--space-4) var(--space-4) var(--space-2); display: grid; gap: var(--space-2); }
+  .table-head .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .table-head h2 { margin: 0; font-size: 16px; font-weight: var(--weight-subject); color: var(--color-ink); }
+  .table-head label { color: var(--color-text); }
+  .table-head input {
+    height: 40px; width: 100%; padding: 0 12px; border: 0; border-radius: var(--radius-field, 10px);
+    background: var(--color-bg); color: var(--color-ink); font: 16px/1 var(--font-family-sans);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+  .table-head input:focus-visible { outline: var(--size-focus-width) solid var(--color-ink); outline-offset: var(--size-focus-offset); }
+  .table-count { color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .table-scroll { overflow: auto; flex: 1; overscroll-behavior: contain; }
+  .table-panel table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .table-panel th { position: sticky; top: 0; background: var(--color-raised); text-align: left; font-weight: var(--weight-subject);
+    color: var(--color-text); padding: var(--space-2) var(--space-4); box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.06); }
+  .table-panel td { padding: var(--space-2) var(--space-4); vertical-align: top; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); }
+  .table-panel th:first-child, .table-panel td:first-child { width: 112px; padding-right: 0; font-variant-numeric: tabular-nums; }
+  .table-panel td button {
+    all: unset; cursor: pointer; display: block; color: var(--color-ink); font-weight: var(--weight-subject);
+    min-height: 24px; border-radius: 4px;
+    /* all: unset drops position: relative, so the shared button layers (the 44 px tap
+       target and the hover fill) were sizing to the whole panel and covering the search
+       field. These rows need neither: the row's own padding is the target. */
+    position: relative;
+  }
+  .table-panel td button::before, .table-panel td button::after { content: none; }
+  .table-panel td button:focus-visible { outline: var(--size-focus-width) solid var(--color-ink); outline-offset: var(--size-focus-offset); }
+  @media (hover: hover) and (pointer: fine) { .table-panel td button:hover { text-decoration: underline; text-underline-offset: 4px; } }
+  .table-panel .muted { display: block; color: var(--color-text); text-wrap: pretty; }
+  .table-more { padding: var(--space-4); color: var(--color-text); margin: 0; }
+  @media (max-width: 720px) {
+    [data-table="open"] .bar { display: none; }
+  }
+  @media (max-width: 720px) { .table-panel { top: auto; bottom: 0; left: 0; width: 100%; height: 55vh; border-radius: var(--radius-frame) var(--radius-frame) 0 0; } }
+  .zoom {
+    min-width: 56px; text-align: center; color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 720px) {
+    .bar { flex-direction: column-reverse; align-items: stretch; }
+    .tools { align-items: stretch; }
+    .tool-row { justify-content: space-between; }
+    .view-menu { left: 0; right: 0; width: auto; }
+    #nav { width: 100%; }
+    .hint { display: none; }
+    /* Search across the top; the title gives way, its credit moves into View. */
+    .credit { display: none; }
+    .view-menu .menu-credit { display: block; }
+    .search { left: var(--space-4); width: auto; }
+    .search kbd { display: none; }
+    .now { top: 64px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after { animation: none; }
+    #chart { transition: opacity var(--duration-exit) linear; }
+    #chart.fading { opacity: 0; }
+    button, button::after { transition: opacity var(--duration-exit) linear; }
+    button:active { transform: none; opacity: 0.7; }
+  }
+</style>
+</head>
+<body>
+  <div id="chart" role="img" aria-label="Adams' Synchronological Chart of Universal History, 1881, as a zoomable scan"></div>
+  <div class="skeleton" id="skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <canvas id="rebuilt-layer" hidden aria-hidden="true"></canvas>
+  <canvas id="data-layer" hidden aria-hidden="true"></canvas>
+  <div class="now-line" id="now-line" role="slider" tabindex="0" aria-label="Move through time" aria-valuemin="-4004" aria-valuemax="1881" aria-orientation="horizontal" title="Drag to move through time" hidden></div>
+  <div class="now raised" id="now" hidden>
+    <button type="button" class="now-show" id="now-show" aria-label="Go to a year" title="Click to type a year (G). Drag to move through time."><b id="now-year"></b><span id="now-am"></span></button>
+    <form class="now-form" id="now-form" hidden>
+      <label class="sr-only" for="now-input">Go to a year</label>
+      <input id="now-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="1066, 650 BC, 4004 BC">
+      <p class="now-error" id="now-error" role="alert" hidden></p>
+    </form>
+  </div>
+
+  <div class="focus-ring" id="focus-ring" hidden></div>
+  <section class="pin-card raised" id="pin-card" aria-live="polite" hidden>
+    <div class="pin-text"><p id="pin-body"></p><button type="button" class="pin-more" id="pin-more" aria-expanded="false" aria-controls="pin-body" hidden>Read more</button></div>
+    <button type="button" class="icon pin-close" id="pin-close" aria-label="Clear the selection (Escape)">×</button>
+  </section>
+  <button type="button" class="pin-edge raised" id="pin-edge" hidden><span class="arrow" aria-hidden="true">→</span> <span>Back to the selection</span></button>
+  <p class="data-tip raised" id="data-tip" hidden></p>
+  <section class="table-panel raised" id="table-panel" aria-labelledby="table-title" hidden>
+    <div class="table-head">
+      <div class="row">
+        <h2 id="table-title">In view</h2>
+        <button id="table-close" aria-label="Close the table"><span>Close</span></button>
+      </div>
+      <p class="table-count" id="table-count" aria-live="polite"></p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <caption class="sr-only" id="table-caption">Records read from the chart</caption>
+        <thead><tr><th scope="col">Years</th><th scope="col">Record</th></tr></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <p class="table-more" id="table-more" hidden></p>
+    </div>
+  </section>
+
+  <p class="credit raised"><b>Adams' Synchronological Chart</b>, 1881<span class="credit-source">Scan: <a href="https://www.davidrumsey.com/luna/servlet/s/qe3j3h" target="_blank" rel="noopener">David Rumsey Map Collection</a></span></p>
+  <form class="search raised" id="search" role="search">
+    <label class="sr-only" for="table-search">Search the chart</label>
+    <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+    <input id="table-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search" aria-controls="table-panel">
+    <kbd aria-hidden="true">/</kbd>
+  </form>
+  <p class="hint" id="hint">Scroll to zoom. Drag the chart, or the blue line, to move through time.</p>
+  <div class="bar">
+    <div class="nav-frame raised"><div id="nav" aria-label="Overview of the whole chart"></div></div>
+    <div class="tools">
+      <section class="view-menu raised" id="view-menu" aria-label="View options" hidden>
+        <p class="menu-label" id="layer-label">Layer</p>
+        <div class="seg" role="group" aria-labelledby="layer-label">
+          <button id="layer-scan" aria-pressed="true"><span>Scan</span></button>
+          <button id="layer-rebuilt" aria-pressed="false"><span>Rebuilt</span></button>
+        </div>
+        <p class="menu-label" id="move-label">Movement</p>
+        <div class="seg" role="group" aria-labelledby="move-label">
+          <button id="mode-zoom" aria-pressed="true"><span>Zoom</span></button>
+          <button id="mode-scroll" aria-pressed="false"><span>Scroll</span></button>
+        </div>
+        <div class="menu-list">
+          <button id="start"><span>Go to the start</span></button>
+          <button class="zoom-only" id="whole"><span>Show the whole chart</span></button>
+          <button id="table-toggle" aria-pressed="false" aria-controls="table-panel"><span>List what's in view</span></button>
+        </div>
+        <details class="keys">
+          <summary>Keyboard shortcuts</summary>
+          <dl>
+            <dt>/</dt><dd>Search</dd>
+            <dt>Blue line</dt><dd>Drag it, or focus it and use ← and →</dd>
+            <dt>G</dt><dd>Go to a year</dd>
+            <dt>T</dt><dd>List what's in view</dd>
+            <dt>R</dt><dd>Scan or Rebuilt</dd>
+            <dt>Z, S</dt><dd>Zoom or Scroll movement</dd>
+            <dt>H, 0</dt><dd>Fit height, whole chart</dd>
+            <dt>Home, End</dt><dd>Start, end of the chart</dd>
+            <dt>Esc</dt><dd>Clear the selection, then close</dd>
+          </dl>
+        </details>
+        <p class="menu-credit">Scan from the <a href="https://www.davidrumsey.com/luna/servlet/s/qe3j3h" target="_blank" rel="noopener">David Rumsey Map Collection</a></p>
+      </section>
+      <div class="tool-row">
+        <button class="view-toggle raised" id="view-toggle" aria-expanded="false" aria-controls="view-menu"><span>View</span></button>
+        <div class="group raised zoom-only">
+          <button class="icon" id="out" aria-label="Zoom out"><span>−</span></button>
+          <span class="zoom" id="zoom" aria-live="polite"></span>
+          <button class="icon" id="in" aria-label="Zoom in"><span>+</span></button>
+          <button class="icon" id="height" aria-label="Fit the chart's height" title="Fit height (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M5 4.5 8 2l3 2.5M5 11.5 8 14l3-2.5"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="/adams-chart/vendor/openseadragon.min.js"></script>
+  <script>
+    const IMG_W = 50195, IMG_H = 5347;
+    const ASPECT = IMG_H / IMG_W;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // On this machine the tiles come from public/adams-chart/tiles (git-ignored); online, from R2.
+    const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    const TILE_BASE = LOCAL ? "/adams-chart/tiles/" : "https://pub-d3a3778411424ab6a9fd45ec805109ce.r2.dev/adams-chart/tiles/";
+    const viewer = OpenSeadragon({
+      element: document.getElementById("chart"),
+      tileSources: {
+        Image: {
+          xmlns: "http://schemas.microsoft.com/deepzoom/2008",
+          Url: TILE_BASE + "chart-766q78_files/",
+          Format: "jpeg", Overlap: "1", TileSize: "766",
+          Size: { Width: "50195", Height: "5347" },
+        },
+      },
+      // Tiles from R2 are cross-origin without CORS: the canvas drawer draws them;
+      // the WebGL drawer would refuse them.
+      drawer: LOCAL ? "webgl" : "canvas",
+      showNavigationControl: false,
+      showNavigator: true,
+      navigatorId: "nav",
+      navigatorAutoFade: false,
+      navigatorBorderColor: "#ecebe7",
+      navigatorDisplayRegionColor: "#ecebe7",
+      visibilityRatio: 1,
+      constrainDuringPan: true,
+      minZoomImageRatio: 1,
+      maxZoomPixelRatio: 2.5,
+      animationTime: reduce ? 0 : 0.4,
+      springStiffness: 8,
+      blendTime: reduce ? 0 : 0.1,
+      imageLoaderLimit: 8,
+      gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true, flickEnabled: true },
+      gestureSettingsTouch: { pinchRotate: false, flickEnabled: true },
+      preserveImageSizeOnResize: true,
+    });
+
+    const vp = () => viewer.viewport;
+    const containerAspect = () => {
+      const s = vp().getContainerSize();
+      return s.x / s.y;
+    };
+
+    function fitHeightAt(xNorm, immediately) {
+      const h = ASPECT;
+      const w = h * containerAspect();
+      const x = Math.max(0, Math.min(1 - w, xNorm - w / 2));
+      vp().fitBounds(new OpenSeadragon.Rect(x, 0, w, h), immediately);
+    }
+    const goStart = (now) => fitHeightAt(0, now);
+    const goWhole = (now) => vp().goHome(now);
+    const goHeight = (now) => fitHeightAt(vp().getCenter().x, now);
+    const zoomBy = (f, now) => { vp().zoomBy(f, undefined, now); vp().applyConstraints(now); };
+    const panPx = (dx, dy, now) => {
+      vp().panBy(vp().deltaPointsFromPixels(new OpenSeadragon.Point(dx, dy)), now);
+      vp().applyConstraints(now);
+    };
+
+    const zoomEl = document.getElementById("zoom");
+    function updateZoom() {
+      const item = viewer.world.getItemAt(0);
+      if (!item) return;
+      const pct = item.viewportToImageZoom(vp().getZoom(true)) * 100;
+      zoomEl.textContent = pct < 10 ? `${pct.toFixed(1)}%` : `${Math.round(pct)}%`;
+    }
+
+    // Year scale: image x (px) to year, read off the chart's own century ticks
+    // (calibrate-ticks.mjs). Negative is BC; 0 is the BC/AD line. 4004 BC to 1881 AD.
+    const SCALE = [[356,-4004],[387,-4000],[1173,-3900],[1959,-3800],[2750,-3700],[3542,-3600],[4335,-3500],[5120,-3400],[5906,-3300],[6695,-3200],[7493,-3100],[8291,-3000],[9086,-2900],[9874,-2800],[10664,-2700],[11454,-2600],[12238,-2500],[13027,-2400],[13816,-2300],[14598,-2200],[15382,-2100],[16169,-2000],[16966,-1900],[17759,-1800],[18549,-1700],[19331,-1600],[20120,-1500],[20905,-1400],[21687,-1300],[22459,-1200],[23231,-1100],[24016,-1000],[24806,-900],[25598,-800],[26396,-700],[27191,-600],[27983,-500],[28774,-400],[29552,-300],[30342,-200],[31135,-100],[31931,0],[32723,100],[33508,200],[34302,300],[35097,400],[35890,500],[36678,600],[37456,700],[38245,800],[39032,900],[39824,1000],[40613,1100],[41408,1200],[42194,1300],[42993,1400],[43789,1500],[44583,1600],[45361,1700],[46154,1800],[46827,1881]];
+    function yearAt(px) {
+      if (px < SCALE[0][0] || px > SCALE[SCALE.length - 1][0]) return null;
+      let i = 1;
+      while (SCALE[i][0] < px) i++;
+      const [x0, y0] = SCALE[i - 1], [x1, y1] = SCALE[i];
+      return y0 + ((px - x0) / (x1 - x0)) * (y1 - y0);
+    }
+    const fmt = new Intl.NumberFormat("en-GB");
+    const label = (t) => t < 0 ? `${Math.ceil(-t)} BC` : `AD ${Math.min(1881, Math.max(1, Math.floor(t)))}`;
+
+    function xAt(t) {
+      t = Math.max(SCALE[0][1], Math.min(SCALE[SCALE.length - 1][1], t));
+      let i = 1;
+      while (SCALE[i][1] < t) i++;
+      const [x0, y0] = SCALE[i - 1], [x1, y1] = SCALE[i];
+      return x0 + ((t - y0) / (y1 - y0)) * (x1 - x0);
+    }
+
+    // Two ways through the chart. Zoom: free pan and zoom. Scroll: locked to full
+    // height, every scroll or swipe moves through time, like unrolling the paper.
+    let mode = "zoom";
+    const hintText = {
+      zoom: "Scroll to zoom. Drag the chart, or the blue line, to move through time.",
+      scroll: "Scroll, swipe, or drag the blue line to move through time.",
+    };
+    function setMode(next, now) {
+      mode = next;
+      document.documentElement.dataset.mode = next;
+      document.getElementById("mode-zoom").setAttribute("aria-pressed", String(next === "zoom"));
+      document.getElementById("mode-scroll").setAttribute("aria-pressed", String(next === "scroll"));
+      document.getElementById("hint").textContent = hintText[next];
+      const scroll = next === "scroll";
+      viewer.panVertical = !scroll;
+      for (const g of [viewer.gestureSettingsMouse, viewer.gestureSettingsTouch, viewer.gestureSettingsPen]) {
+        if (!g) continue;
+        g.scrollToZoom = !scroll;
+        g.dblClickToZoom = !scroll && g !== viewer.gestureSettingsTouch;
+        g.pinchToZoom = !scroll;
+      }
+      if (scroll) travel((n) => fitHeightAt(vp().getCenter().x, n), now);
+      saveUrl();
+    }
+
+    // The view lives in the address bar: ?view=scroll&year=650bc&zoom=35
+    const yearParam = (t) => t < 0 ? `${Math.ceil(-t)}bc` : String(Math.max(1, Math.floor(t)));
+    const parseYear = (v) => {
+      const m = /^(\d+)\s*bc$/i.exec(v ?? "");
+      if (m) return -Number(m[1]);
+      const n = Number(v);
+      return Number.isFinite(n) && v !== "" && v != null ? n : null;
+    };
+    let urlTimer = 0;
+    function saveUrl() {
+      clearTimeout(urlTimer);
+      urlTimer = setTimeout(() => {
+        const item = viewer.world.getItemAt(0);
+        if (!item) return;
+        const q = new URLSearchParams();
+        q.set("view", mode);
+        const t = yearAt(markerPx());
+        if (t !== null) q.set("year", yearParam(t));
+        if (typeof dataOn !== "undefined" && dataOn) q.set("data", "1");
+        if (typeof layerMode !== "undefined" && layerMode === "rebuilt") q.set("layer", "rebuilt");
+        if (typeof tableOn !== "undefined" && tableOn) { q.set("table", "1"); if (tableQuery) q.set("q", tableQuery); }
+        if (typeof selected !== "undefined" && selected) q.set("sel", selected.id);
+        if (mode === "zoom") q.set("zoom", String(Math.round(item.viewportToImageZoom(vp().getZoom()) * 100)));
+        history.replaceState(null, "", `?${q}`);
+      }, 250);
+    }
+    function restoreFromUrl() {
+      const q = new URLSearchParams(location.search);
+      const t = parseYear(q.get("year"));
+      // The middle of the year, as the year field does: its edge rounds down to the year
+      // before, which the address then saved, losing a year on every reload.
+      const x = t === null ? null : xAt(Math.min(1881, t + 0.5)) / IMG_W;
+      // Phones open in Scroll movement: one finger moves through time, the paper unrolls.
+      if (q.get("view") === "scroll" || (!q.get("view") && matchMedia("(max-width: 720px)").matches)) {
+        setMode("scroll", true);
+        x === null ? goStart(true) : fitHeightAt(x, true);
+        return;
+      }
+      const z = Number(q.get("zoom"));
+      if (x !== null && z > 0) {
+        const item = viewer.world.getItemAt(0);
+        const c = new OpenSeadragon.Point(x, ASPECT / 2);
+        vp().zoomTo(item.imageToViewportZoom(z / 100), c, true);
+        vp().panTo(c, true);
+        vp().applyConstraints(true);
+      } else if (x !== null) fitHeightAt(x, true);
+      else goStart(true);
+    }
+
+    const nowLine = document.getElementById("now-line");
+    const nowBox = document.getElementById("now");
+    const nowYear = document.getElementById("now-year");
+    const nowAm = document.getElementById("now-am");
+    let lastLabel = "";
+    let creditRect = null;
+    addEventListener("resize", () => { creditRect = null; });
+    // The marker sits at the centre of the view, except within half a screen of
+    // either end, where the view cannot scroll further: there it slides out to the
+    // edge so 4004 BC and 1881 can both be reached.
+    function markerPx() {
+      const b = vp().getBounds(true);
+      const half = (b.width * IMG_W) / 2, c = b.x * IMG_W + half;
+      const cMin = half, cMax = IMG_W - half;
+      const first = SCALE[0][0], last = SCALE[SCALE.length - 1][0];
+      if (cMax <= cMin) return c;
+      const ramp = Math.min(half, (cMax - cMin) / 2);
+      if (c < cMin + ramp) return first + ((c - cMin) / ramp) * (cMin + ramp - first);
+      if (c > cMax - ramp) return last + ((cMax - c) / ramp) * (cMax - ramp - last);
+      return c;
+    }
+    // The inverse of markerPx: the view centre (image px) that puts the marker on m, for a
+    // view half a width of `half` image px. Near the ends the marker slides, so the centre
+    // is not simply m there.
+    function centreFor(m, half) {
+      const cMin = half, cMax = IMG_W - half;
+      const first = SCALE[0][0], last = SCALE[SCALE.length - 1][0];
+      if (cMax <= cMin) return IMG_W / 2;
+      const ramp = Math.min(half, (cMax - cMin) / 2);
+      if (m >= cMin + ramp && m <= cMax - ramp) return m;
+      if (m < cMin + ramp) return cMin + ((m - first) / (cMin + ramp - first)) * ramp;
+      return cMax - ((m - last) / (cMax - ramp - last)) * ramp;
+    }
+    // Scrubbing: while the line (or the year pill) is held, the line follows the pointer and
+    // reads the year under it; scrubX is that screen x. On release the chart glides until that
+    // year sits where the marker belongs, and pinX holds the line on the year meanwhile.
+    let scrubX = null, pinX = null;
+    const FIRST_X = SCALE[0][0], LAST_X = SCALE[SCALE.length - 1][0];
+    const imageXAtScreen = (sx) => Math.max(FIRST_X, Math.min(LAST_X,
+      vp().viewerElementToImageCoordinates(new OpenSeadragon.Point(sx - viewer.element.getBoundingClientRect().left, 0)).x));
+    function updateYear() {
+      const px = pinX ?? (scrubX !== null ? imageXAtScreen(scrubX) : markerPx());
+      const t = yearAt(Math.max(SCALE[0][0], Math.min(SCALE[SCALE.length - 1][0], px)));
+      const show = px >= SCALE[0][0] - 1 && px <= SCALE[SCALE.length - 1][0] + 1;
+      nowLine.hidden = nowBox.hidden = !show;
+      if (!show) { lastLabel = ""; return; }
+      const sx = vp().pixelFromPoint(new OpenSeadragon.Point(px / IMG_W, 0), true).x;
+      nowLine.style.transform = `translateX(${(sx - innerWidth / 2).toFixed(1)}px)`;
+      const halfPill = nowBox.offsetWidth / 2, margin = 16;
+      // With results open on the right, the pill keeps to the free side: it stops at the
+      // panel's edge rather than sliding under the search box and the panel.
+      const panelEl = document.getElementById("table-panel");
+      const pr = !panelEl.hidden ? panelEl.getBoundingClientRect() : null;
+      const sideOpen = pr && pr.width < innerWidth * 0.8;
+      const rightLimit = sideOpen ? pr.left - 8 : innerWidth - margin;
+      const pillX = Math.max(halfPill + margin, Math.min(rightLimit - halfPill, sx));
+      nowBox.style.transform = `translateX(calc(${(pillX - innerWidth / 2).toFixed(1)}px - 50%))`;
+      // Near either end the pill reaches a corner, where the credit (left) or the search
+      // field (right) sits. When it would overlap one, it drops just below it.
+      creditRect ??= [".credit", ".search"].map((q) => document.querySelector(q).getBoundingClientRect()).filter((r) => r.width);
+      const hits = creditRect.filter((r, i) => !(sideOpen && i === 1) && pillX - halfPill < r.right + 8 && pillX + halfPill > r.left - 8);
+      nowBox.style.top = hits.length ? `${Math.round(Math.max(...hits.map((r) => r.bottom)) + 8)}px` : "";
+      const text = label(t);
+      if (text === lastLabel) return;
+      lastLabel = text;
+      nowYear.textContent = text;
+      nowLine.setAttribute("aria-valuenow", String(Math.round(t)));
+      nowLine.setAttribute("aria-valuetext", text);
+      const elapsed = Math.floor(t + 4004);
+      nowAm.textContent = elapsed < 1 ? "The Creation" : `${fmt.format(elapsed)} years from Creation`;
+    }
+
+    const onView = () => { updateZoom(); updateYear(); saveUrl(); };
+    viewer.addHandler("open", () => { restoreFromUrl(); onView(); });
+    viewer.addHandler("resize", () => { if (mode === "scroll") fitHeightAt(vp().getCenter().x, true); });
+    viewer.addHandler("animation", onView);
+    viewer.addHandler("animation-finish", onView);
+    viewer.addHandler("viewport-change", onView);
+
+    viewer.canvas.addEventListener("wheel", (e) => {
+      if (mode === "scroll") {
+        e.preventDefault();
+        e.stopPropagation();
+        const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerWidth : 1;
+        const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
+        panPx(d, 0, Math.abs(d) < 40);
+        return;
+      }
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        panPx(e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX, 0, true);
+      }
+    }, { capture: true, passive: false });
+
+    // Reduced motion swaps the viewport move for a short fade: out, jump, back in.
+    const chartEl = document.getElementById("chart");
+    function travel(move, now) {
+      if (now) { move(true); onView(); return; }
+      if (!reduce) { move(false); return; }
+      chartEl.classList.add("fading");
+      setTimeout(() => {
+        move(true);
+        onView();
+        requestAnimationFrame(() => chartEl.classList.remove("fading"));
+      }, 96);
+    }
+
+    document.getElementById("mode-zoom").onclick = () => mode !== "zoom" && setMode("zoom");
+    document.getElementById("mode-scroll").onclick = () => mode !== "scroll" && setMode("scroll");
+    document.getElementById("start").onclick = () => travel(goStart);
+    document.getElementById("whole").onclick = () => travel(goWhole);
+    document.getElementById("height").onclick = () => travel(goHeight);
+    document.getElementById("in").onclick = () => travel((now) => zoomBy(1.6, now));
+    document.getElementById("out").onclick = () => travel((now) => zoomBy(1 / 1.6, now));
+
+    // Skeleton shows only if the first tiles take longer than 300 ms (CSS delay), then leaves.
+    const skeleton = document.getElementById("skeleton");
+    const clearSkeleton = () => {
+      skeleton.classList.add("done");
+      setTimeout(() => skeleton.remove(), 200);
+      viewer.removeHandler("tile-loaded", onFirstTile);
+    };
+    const onFirstTile = () => requestAnimationFrame(clearSkeleton);
+    viewer.addHandler("tile-loaded", onFirstTile);
+
+    // Keyboard moves are immediate: nothing triggered from the keyboard animates.
+    viewer.addHandler("canvas-key", (e) => { e.preventDefaultAction = true; });
+    addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest && e.target.closest("button, a") && (e.key === "Enter" || e.key === " ")) return;
+      const step = e.shiftKey ? 600 : 160;
+      const page = innerWidth * 0.85;
+      const scrollKeys = {
+        Home: () => goStart(true),
+        End: () => fitHeightAt(1, true),
+        ArrowLeft: () => panPx(-step, 0, true), ArrowRight: () => panPx(step, 0, true),
+        ArrowUp: () => panPx(-step, 0, true), ArrowDown: () => panPx(step, 0, true),
+        PageUp: () => panPx(-page, 0, true), PageDown: () => panPx(page, 0, true),
+        " ": () => panPx(e.shiftKey ? -page : page, 0, true),
+        z: () => setMode("zoom", true), Z: () => setMode("zoom", true),
+      };
+      const keys = mode === "scroll" ? scrollKeys : {
+        s: () => setMode("scroll", true), S: () => setMode("scroll", true),
+        End: () => fitHeightAt(1, true),
+        Home: () => goStart(true),
+        "0": () => goWhole(true),
+        h: () => goHeight(true), H: () => goHeight(true),
+        "+": () => zoomBy(1.6, true), "=": () => zoomBy(1.6, true),
+        "-": () => zoomBy(1 / 1.6, true), _: () => zoomBy(1 / 1.6, true),
+        ArrowLeft: () => panPx(-step, 0, true), ArrowRight: () => panPx(step, 0, true),
+        ArrowUp: () => panPx(0, -step, true), ArrowDown: () => panPx(0, step, true),
+      };
+      const run = keys[e.key];
+      if (run) { run(); onView(); e.preventDefault(); }
+    });
+
+    // The data behind the scan. Hovering (or tapping) anything on the chart shows what
+    // was read there, with no boxes drawn: the map itself answers. "Show boxes" draws
+    // a box over every record for checking the reading: solid reigns, dashed events,
+    // "!" for what the validator flagged. The data loads once the chart is idle.
+    const layer = document.getElementById("data-layer");
+    const tip = document.getElementById("data-tip");
+    let dataOn = false, records = null, ctx = null;
+
+    let loading = null;
+    const streamNames = new Map();
+    function loadData() { return (loading ??= fetchData()); }
+    async function fetchData() {
+      const chart = await (await fetch("/adams-chart/data/chart.json")).json();
+      for (const st of chart.streams) streamNames.set(st.id, st.name || st.id);
+      records = [
+        ...chart.reigns.map((r) => ({ ...r, type: "reign" })),
+        ...chart.events.map((e) => ({ ...e, type: "event" })),
+      ].filter((r) => r.source && Number.isFinite(r.source.x));
+      return records;
+    }
+
+    const yearText = (y) => (y == null ? "?" : y < 0 ? `${-y} BC` : `AD ${y}`);
+    // A date with no printed year comes from where it sits; a panel picture is only printed
+    // beside that year, not about it. Say so rather than show an exact-looking date.
+    // Records from the panels past 1881 and the list panels carry their own printed years.
+    const approx = (r) => ((r.date ?? r.start)?.read !== "position" ? "" : r.placed === "panel" ? "printed beside " : "about ");
+    // A short subject in ink, Adams' own words in grey beneath. The modern reading (r.text)
+    // would only say the same thing twice on the card; it stays in the data for search.
+    // The subject is the record's name when short; else the first clause of the modern
+    // reading, which splits cleanly; else Adams' wording with its capitals tamed.
+    const SMALL_WORDS = new Set(["a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"]);
+    const tameCaps = (t) => {
+      const letters = t.replace(/[^A-Za-z]/g, "");
+      if (!letters || letters.replace(/[^A-Z]/g, "").length / letters.length < 0.7) return t;
+      return t.toLowerCase().split(/(\s+)/).map((w, i) => (i > 0 && SMALL_WORDS.has(w) ? w : w.replace(/^([^a-z]*)([a-z])/, (m, p, c) => p + c.toUpperCase()))).join("");
+    };
+    const clipWords = (t, n = 48) => (t.length <= n ? t : t.slice(0, n + 1).replace(/\s+\S*$/, "").replace(/[,;:\s]+$/, "") + "…");
+    const firstClause = (t) => String(t ?? "").split(/[,;:]\s|\s[—–]\s|\s\(|\.\s(?=[A-Z])/)[0].replace(/[.,;:]+$/, "").trim();
+    function shortTitle(r) {
+      if (r.name && r.name.length <= 48) return r.name;
+      const t = firstClause(r.text);
+      if (t.length >= 3) return clipWords(t);
+      return clipWords(tameCaps(firstClause(r.printed)) || r.name || "");
+    }
+    function describe(r) {
+      const life = ["person", "president", "sovereign"].includes(r.kind) && r.panel;
+      const when = life
+        ? [r.date?.adams != null && `born ${yearText(r.date.adams)}`, r.end?.adams != null && `died ${yearText(r.end.adams)}`].filter(Boolean).join(", ")
+        : r.type === "reign"
+        ? (r.start?.adams != null && r.end?.adams == null ? `from ${yearText(r.start.adams)}`
+          : r.start?.adams == null && r.end?.adams != null ? `to ${yearText(r.end.adams)}`
+          : `${yearText(r.start?.adams)} to ${yearText(r.end?.adams)}`)
+        : approx(r) + yearText(r.date?.adams) + (r.end?.adams != null ? ` to ${yearText(r.end.adams)}` : "");
+      const title = r.type === "reign" ? [r.name, r.epithet].filter(Boolean).join(", ") : shortTitle(r);
+      return { title, when, printed: r.printed, stream: streamNames.get(r.stream) ?? r.stream, flags: r.flags ?? [] };
+    }
+
+    function screenRect(src) {
+      const vpRect = vp().imageToViewportRectangle(src.x, src.y, src.w, src.h);
+      return vp().viewportToViewerElementRectangle(vpRect);
+    }
+
+    // Guarded: an overlay error must never stop the chart itself from drawing.
+    function drawData() {
+      try { paintData(); } catch (err) { console.warn("data overlay:", err); }
+    }
+    function paintData() {
+      if (!dataOn || !records) return;
+      const dpr = devicePixelRatio || 1;
+      const w = innerWidth, h = innerHeight;
+      if (layer.width !== Math.round(w * dpr) || layer.height !== Math.round(h * dpr)) {
+        layer.width = Math.round(w * dpr); layer.height = Math.round(h * dpr);
+      }
+      ctx ??= layer.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      for (const r of records) {
+        const b = screenRect(r.source);
+        if (b.x > w || b.y > h || b.x + b.width < 0 || b.y + b.height < 0) continue;
+        const flagged = r.flags?.length > 0;
+        ctx.setLineDash(r.type === "event" ? [4, 3] : []);
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgb(13 13 12 / 0.55)";
+        ctx.strokeRect(b.x, b.y, b.width, b.height);
+        ctx.lineWidth = flagged ? 2 : 1.25; ctx.strokeStyle = "rgb(236 235 231 / 0.95)";
+        ctx.strokeRect(b.x, b.y, b.width, b.height);
+        if (flagged && b.width > 6) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#ecebe7"; ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#0d0d0c"; ctx.font = "500 11px Inter, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("!", b.x, b.y + 0.5);
+        }
+      }
+    }
+
+    function hitTest(cx, cy) {
+      let best = null, area = Infinity;
+      for (const r of records ?? []) {
+        const b = screenRect(r.source);
+        if (cx < b.x || cy < b.y || cx > b.x + b.width || cy > b.y + b.height) continue;
+        const a = b.width * b.height;
+        if (a < area) { area = a; best = r; }
+      }
+      return best;
+    }
+
+    const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const findAt = (cx, cy) => {
+      const rebuiltOn = typeof layerMode !== "undefined" && layerMode === "rebuilt";
+      return rebuiltOn ? hitRebuilt(cx, cy) : hitTest(cx, cy);
+    };
+    // A record's reading: title, date, stream, then the chart's own words. Shared by the
+    // hover popover and the pinned card of the selection.
+    function readingHTML(r) {
+      const d = describe(r);
+      return `<b>${esc(d.title)}</b> ${d.when === "?" ? "" : esc(d.when)}${d.stream ? ` · ${esc(d.stream)}` : ""}` +
+        (d.printed ? `<span class="quote">“${esc(d.printed)}”</span>` : "") +
+        d.flags.map((f) => `<span class="flag">! ${esc(f)}</span>`).join("");
+    }
+    function showTip(r, cx, cy) {
+      chartEl.style.cursor = r ? "pointer" : "";
+      // The selected record already has its reading pinned; no second copy on hover.
+      if (!r || (selected && r.id === selected.id)) { tip.hidden = true; delete tip.dataset.for; return; }
+      tip.innerHTML = readingHTML(r);
+      tip.dataset.for = r.id;
+      tip.hidden = false;
+      placeTip(cx, cy);
+    }
+    // Below and right of the pointer; flip to the other side where it would run off the
+    // window, then hold it 16 px inside every edge.
+    function placeTip(cx, cy) {
+      const m = 16, tw = tip.offsetWidth, th = tip.offsetHeight;
+      let x = cx + m, y = cy + m;
+      if (x + tw > innerWidth - m) x = cx - m - tw;
+      if (y + th > innerHeight - m) y = cy - m - th;
+      x = Math.max(m, Math.min(innerWidth - m - tw, x));
+      y = Math.max(m, Math.min(innerHeight - m - th, y));
+      tip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+    let hoverFrame = 0;
+    viewer.element.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (!records) { loadData(); return; }
+      cancelAnimationFrame(hoverFrame);
+      hoverFrame = requestAnimationFrame(() => showTip(findAt(e.clientX, e.clientY), e.clientX, e.clientY));
+    });
+    viewer.element.addEventListener("pointerleave", () => { tip.hidden = true; chartEl.style.cursor = ""; });
+    // An open hand over the chart, a closed one while it is held. A pointing hand over a
+    // record (set on hover) says a click will select it.
+    viewer.addHandler("canvas-press", () => chartEl.classList.add("is-grabbing"));
+    viewer.addHandler("canvas-release", () => chartEl.classList.remove("is-grabbing"));
+    viewer.addHandler("canvas-exit", (e) => { if (!e.buttonDownAny) chartEl.classList.remove("is-grabbing"); });
+    viewer.addHandler("canvas-drag", () => { if (!tip.hidden) tip.hidden = true; });
+    // Load the data once the chart has had time to draw, so it never delays the tiles.
+    viewer.addHandler("open", () => {
+      const warm = () => loadData();
+      "requestIdleCallback" in window ? requestIdleCallback(warm, { timeout: 3000 }) : setTimeout(warm, 1500);
+    });
+
+    async function setData(on) {
+      dataOn = on;
+      // A checking tool, not a feature: the D key or ?data=1 only, with no menu item or key.
+      if (on) await loadData();
+      layer.hidden = !on;
+      if (!on) tip.hidden = true;
+      drawData();
+      saveUrl();
+    }
+    viewer.addHandler("update-viewport", drawData);
+    addEventListener("resize", drawData);
+    addEventListener("keydown", (e) => {
+      if ((e.key === "d" || e.key === "D") && !e.metaKey && !e.ctrlKey && !e.altKey) setData(!dataOn);
+    });
+    viewer.addHandler("open", () => { if (new URLSearchParams(location.search).get("data") === "1") setData(true); });
+
+    // Rebuilt layer: the slice redrawn from data, in Adams' own layout, so it lines
+    // up with the scan. Each reign runs from its start year to its end year on the
+    // calibrated scale, at the height it was read from. Colours only separate
+    // neighbouring reigns (as Adams' do); the name on each segment says what it is.
+    // Hues: dataviz reference dark slots, ordered so no neighbours clash
+    // (validated on #0d0d0c: worst adjacent CVD ΔE 9.9, normal 26.5).
+    const TINTS = ["#c98500", "#3987e5", "#d55181", "#0ca30c", "#9085e9"];
+    let layerMode = "scan", shapes = null, rctx = null;
+    const rLayer = document.getElementById("rebuilt-layer");
+
+    // Same convention as the readout: 650 BC sits at -650 on the scale, AD 33 at 33.
+    const xAtYear = (y) => xAt(y);
+    async function buildShapes() {
+      if (shapes) return shapes;
+      await loadData();
+      const chart = await (await fetch("/adams-chart/data/chart.json")).json();
+      const names = new Map(chart.streams.map((st) => [st.id, st.name]));
+      const reigns = chart.reigns.filter((r) => r.source).map((r) => {
+        const sx0 = r.source.x, sx1 = r.source.x + r.source.w;
+        const s = r.start?.adams, e = r.end?.adams;
+        let x0 = s != null ? xAtYear(s) : sx0, x1 = e != null ? xAtYear(e) : sx1;
+        if (!(x1 > x0) || Math.abs(x0 - sx0) > 1600) { x0 = sx0; x1 = sx1; }
+        const tall = r.source.h > 300;
+        const h = tall ? r.source.h : Math.max(48, Math.min(r.source.h, 104));
+        const y = r.source.y + r.source.h / 2 - h / 2;
+        return { kind: "reign", rec: { ...r, type: "reign" }, x0, x1, y, h, tall };
+      });
+      // Colour: within each stream, step through the tints in time order.
+      const byStream = new Map();
+      for (const g of reigns) (byStream.get(g.rec.stream) ?? byStream.set(g.rec.stream, []).get(g.rec.stream)).push(g);
+      let offset = 0;
+      for (const [, list] of byStream) {
+        list.sort((a, b) => a.x0 - b.x0);
+        list.forEach((g, i) => { g.fill = TINTS[(offset + i) % TINTS.length]; });
+        offset += 2;
+      }
+      const events = chart.events.filter((ev) => ev.source && ev.date?.adams != null && ev.placed !== "table" && !ev.panel).map((ev) => {
+        const x = xAtYear(ev.date.adams);
+        return { kind: "event", rec: { ...ev, type: "event" }, x, y: ev.source.y + ev.source.h / 2, w: ev.source.w, text: ev.text ?? ev.printed };
+      });
+      const streams = [...byStream].map(([id, list]) => ({ id, name: names.get(id) ?? id, list }));
+      shapes = { reigns, events, streams, slices: chart.slices ?? [{ start: -700, end: 0 }] };
+      return shapes;
+    }
+
+    const toScreen = (x, y) => vp().pixelFromPoint(vp().imageToViewportCoordinates(x, y), true);
+    function roundRect(c, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    }
+    function fitText(c, text, max) {
+      if (c.measureText(text).width <= max) return text;
+      let lo = 0, hi = text.length;
+      while (lo < hi) { const m = (lo + hi + 1) >> 1; if (c.measureText(text.slice(0, m) + "…").width <= max) lo = m; else hi = m - 1; }
+      return lo >= 2 ? text.slice(0, lo) + "…" : "";
+    }
+
+    function drawRebuilt() { try { paintRebuilt(); } catch (err) { console.warn("rebuilt layer:", err); } }
+    function paintRebuilt() {
+      if (layerMode !== "rebuilt" || !shapes) return;
+      const dpr = devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+      if (rLayer.width !== Math.round(W * dpr) || rLayer.height !== Math.round(H * dpr)) { rLayer.width = Math.round(W * dpr); rLayer.height = Math.round(H * dpr); }
+      rctx ??= rLayer.getContext("2d");
+      const c = rctx;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.clearRect(0, 0, W, H);
+      const k = toScreen(1000, 0).x - toScreen(0, 0).x; // screen px per 1000 image px
+      const s = k / 1000;
+      // Page behind each slice read so far, so the rebuilt part reads as its own surface.
+      const top = toScreen(0, 0).y, bottom = toScreen(0, 5347).y;
+      for (const sl of shapes.slices) {
+        const a = toScreen(xAtYear(sl.start), 0).x, b = toScreen(xAtYear(sl.end), 0).x;
+        c.fillStyle = "#0d0d0c";
+        c.fillRect(a, top, b - a, bottom - top);
+      }
+      const L = { y: top }, R = { y: bottom };
+      // Decade lines and century labels, from the calibrated scale.
+      for (const sl of shapes.slices) for (let yr = sl.start; yr <= sl.end; yr += 10) {
+        const p = toScreen(xAtYear(yr), 0).x;
+        if (p < -2 || p > W + 2) continue;
+        const century = yr % 100 === 0;
+        c.fillStyle = century ? "rgb(255 255 255 / 0.16)" : "rgb(255 255 255 / 0.05)";
+        c.fillRect(Math.round(p), L.y, 1, R.y - L.y);
+        if (century && s * 1000 > 20) {
+          c.fillStyle = "#8f8c86"; c.font = "400 13px Inter, sans-serif"; c.textBaseline = "top"; c.textAlign = "left";
+          c.fillText(yr === 0 ? "AD 1" : yr < 0 ? `${-yr} BC` : `AD ${yr}`, Math.round(p) + 6, Math.max(L.y + 8, 64));
+        }
+      }
+      const placed = [];
+      const free = (x, y, w, h) => !placed.some((q) => x < q.x + q.w && x + w > q.x && y < q.y + q.h && y + h > q.y);
+      // Reigns: rounded bars with a 2px page gap between neighbours, names on top.
+      for (const g of shapes.reigns) {
+        const a = toScreen(g.x0, g.y), b = toScreen(g.x1, g.y + g.h);
+        if (b.x < 0 || a.x > W || b.y < 0 || a.y > H) continue;
+        const w = Math.max(1, b.x - a.x - 2), h = Math.max(1, b.y - a.y);
+        c.fillStyle = g.fill;
+        roundRect(c, a.x + 1, a.y, w, h, 4); c.fill();
+        const fs = Math.min(16, h * 0.42);
+        if (fs >= 8 && !g.tall) {
+          const r = g.rec;
+          const label = [r.name || r.printed, r.length ? String(r.length) : ""].filter(Boolean).join(" · ");
+          c.font = `500 ${fs.toFixed(1)}px Inter, sans-serif`; c.fillStyle = "#0d0d0c"; c.textBaseline = "middle"; c.textAlign = "left";
+          const t = fitText(c, label, w - 8);
+          if (t) c.fillText(t, a.x + 5, a.y + h / 2);
+        }
+      }
+      // Stream names, pinned to the left of the view while the stream is on screen.
+      c.font = "500 13px Inter, sans-serif"; c.textBaseline = "bottom"; c.textAlign = "left";
+      for (const st of shapes.streams) {
+        const vis = st.list.filter((g) => { const a = toScreen(g.x0, 0).x, b = toScreen(g.x1, 0).x; return b > 0 && a < W; });
+        if (!vis.length) continue;
+        const first = vis[0];
+        const a = toScreen(first.x0, first.y);
+        const x = Math.max(a.x, 8), y = a.y - 3;
+        const text = st.name, tw = c.measureText(text).width + 8;
+        if (y < 40 || y > H || !free(x - 4, y - 16, tw, 18)) continue;
+        c.fillStyle = "rgb(13 13 12 / 0.85)"; roundRect(c, x - 4, y - 17, tw, 18, 6); c.fill();
+        c.fillStyle = "#ecebe7"; c.fillText(text, x, y);
+        placed.push({ x: x - 4, y: y - 17, w: tw, h: 18 });
+      }
+      // Events: an ink dot at the year, with the caption when there is room.
+      for (const ev of shapes.events) {
+        const p = toScreen(ev.x, ev.y);
+        if (p.x < -4 || p.x > W + 4 || p.y < -4 || p.y > H + 4) continue;
+        // Quiet at overview, ink once you are close enough to read the captions.
+        const near = s > 0.3;
+        c.fillStyle = near ? "#ecebe7" : "rgb(143 140 134 / 0.6)";
+        c.beginPath(); c.arc(p.x, p.y, near ? 4 : 1.5, 0, Math.PI * 2); c.fill();
+        if (s > 0.3) {
+          c.font = "400 13px Inter, sans-serif"; c.textBaseline = "middle"; c.textAlign = "left";
+          const max = Math.max(60, ev.w * s);
+          const t = fitText(c, ev.text ?? "", max);
+          const tw = c.measureText(t).width;
+          if (t && free(p.x + 6, p.y - 9, tw + 6, 18)) {
+            c.fillStyle = "#8f8c86"; c.fillText(t, p.x + 8, p.y);
+            placed.push({ x: p.x + 6, y: p.y - 9, w: tw + 6, h: 18 });
+          }
+        }
+      }
+    }
+
+    function hitRebuilt(cx, cy) {
+      if (!shapes) return null;
+      for (const ev of shapes.events) { const p = toScreen(ev.x, ev.y); if (Math.hypot(p.x - cx, p.y - cy) < 8) return ev.rec; }
+      for (const g of shapes.reigns) {
+        const a = toScreen(g.x0, g.y), b = toScreen(g.x1, g.y + g.h);
+        if (cx >= a.x && cx <= b.x && cy >= a.y && cy <= b.y) return g.rec;
+      }
+      return null;
+    }
+
+    async function setLayer(next) {
+      layerMode = next;
+      document.getElementById("layer-scan").setAttribute("aria-pressed", String(next === "scan"));
+      document.getElementById("layer-rebuilt").setAttribute("aria-pressed", String(next === "rebuilt"));
+      if (next === "rebuilt") await buildShapes();
+      rLayer.hidden = next !== "rebuilt";
+      drawRebuilt();
+      saveUrl();
+    }
+    document.getElementById("layer-scan").onclick = () => layerMode !== "scan" && setLayer("scan");
+    document.getElementById("layer-rebuilt").onclick = () => layerMode !== "rebuilt" && setLayer("rebuilt");
+    viewer.addHandler("update-viewport", drawRebuilt);
+    addEventListener("resize", drawRebuilt);
+    addEventListener("keydown", (e) => {
+      if ((e.key === "r" || e.key === "R") && !e.metaKey && !e.ctrlKey && !e.altKey) setLayer(layerMode === "rebuilt" ? "scan" : "rebuilt");
+    });
+    viewer.addHandler("open", () => { if (new URLSearchParams(location.search).get("layer") === "rebuilt") setLayer("rebuilt"); });
+
+    // Table: the same records as a plain, accessible list. With no search it lists what is
+    // in view (and follows the view); a search looks across the whole chart. Each row's name
+    // is a button that takes the chart to that record.
+    const panel = document.getElementById("table-panel");
+    const tBody = document.getElementById("table-body");
+    const tCount = document.getElementById("table-count");
+    const tMore = document.getElementById("table-more");
+    const tSearch = document.getElementById("table-search");
+    const tToggle = document.getElementById("table-toggle");
+    const tCaption = document.getElementById("table-caption");
+    const MAX_ROWS = 200;
+    let tableOn = false, tableQuery = "", tableTimer = 0, lastKey = "";
+
+    const firstYear = (r) => r.start?.adams ?? r.date?.adams ?? null;
+    const yearsOf = (r) => {
+      const a = r.start?.adams ?? r.date?.adams, b = r.end?.adams;
+      if (a == null && b == null) return "Undated";
+      if (b == null || b === a) return approx(r) + yearText(a ?? b);
+      if (a == null) return `to ${yearText(b)}`;
+      return a < 0 && b < 0 ? `${-a}–${-b} BC` : a > 0 && b > 0 ? `AD ${a}–${b}` : `${yearText(a)}–${yearText(b)}`;
+    };
+    const norm = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+    function visibleRecords() {
+      const b = vp().getBounds(true);
+      const x0 = b.x * IMG_W, y0 = b.y * IMG_W;
+      let x1 = (b.x + b.width) * IMG_W, y1 = (b.y + b.height) * IMG_W;
+      // Only what can be seen: skip the part of the chart under the panel itself.
+      const pr = panel.getBoundingClientRect();
+      if (pr.width && pr.width < innerWidth * 0.8) x1 = Math.min(x1, vp().viewerElementToImageCoordinates(new OpenSeadragon.Point(pr.left, 0)).x);
+      else if (pr.height) y1 = Math.min(y1, vp().viewerElementToImageCoordinates(new OpenSeadragon.Point(0, pr.top)).y);
+      return records.filter((r) => r.source.x + r.source.w > x0 && r.source.x < x1 && r.source.y + r.source.h > y0 && r.source.y < y1);
+    }
+    function searchRecords(q) {
+      const terms = norm(q).split(/\s+/).filter(Boolean);
+      const yr = /^\d{1,4}(bc)?$/.test(norm(q).replace(/\s/g, "")) ? parseYear(norm(q).replace(/\s/g, "")) : null;
+      return records.filter((r) => {
+        if (yr != null) {
+          const a = r.start?.adams ?? r.date?.adams, b = r.end?.adams ?? a;
+          if (a != null && yr >= Math.min(a, b) && yr <= Math.max(a, b)) return true;
+        }
+        const hay = norm([r.name, r.epithet, r.text, r.printed, streamNames.get(r.stream)].join(" "));
+        return terms.every((t) => hay.includes(t));
+      });
+    }
+
+    function renderTable() {
+      if (!tableOn || !records) return;
+      let list = tableQuery ? searchRecords(tableQuery) : visibleRecords();
+      const yq = tableQuery && /^\d{1,4}(\s*bc)?$/i.test(tableQuery.trim()) ? parseYear(tableQuery.trim().replace(/\s/g, "")) : null;
+      if (yq != null) {
+        // A year search: records that print that year first, then the shortest spans that contain it.
+        const digits = String(Math.abs(yq));
+        const rank = (r) => {
+          const printedIt = new RegExp(`(^|\\D)${digits}(\\D|$)`).test(`${r.printed ?? ""} ${r.text ?? ""}`) ? 0 : 1;
+          const a = r.start?.adams ?? r.date?.adams, b = r.end?.adams ?? a;
+          return printedIt * 1e6 + (a != null && b != null ? Math.abs(b - a) : 5e5);
+        };
+        list = list.map((r) => [rank(r), r]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+      } else list.sort((a, b) => (firstYear(a) ?? 1e9) - (firstYear(b) ?? 1e9));
+      const key = (tableQuery ? "q:" + tableQuery : "v:") + list.length + ":" + list.slice(0, MAX_ROWS).map((r) => r.id).join(",");
+      if (key === lastKey) return;
+      lastKey = key;
+      const shown = list.slice(0, MAX_ROWS);
+      tBody.replaceChildren(...shown.map((r, i) => {
+        const tr = document.createElement("tr");
+        const d = describe(r);
+        const stream = streamNames.get(r.stream);
+        tr.innerHTML = `<td>${esc(yearsOf(r))}</td><td><button type="button" data-i="${i}">${esc(d.title || r.printed || "Untitled")}</button>` +
+          `<span class="muted">${esc([stream, r.type === "event" ? (r.kind || "event") : null].filter(Boolean).join(" · "))}</span>` +
+          (r.printed && r.printed !== d.title ? `<span class="muted">“${esc(r.printed)}”</span>` : "") + `</td>`;
+        tr.dataset.id = r.id;
+        // A keyboard press (detail 0) jumps at once; a click glides.
+        tr.querySelector("button").onclick = (e) => select(r, { jump: true, now: e.detail === 0 });
+        return tr;
+      }));
+      markRows();
+      const where = tableQuery ? `matching “${tableQuery}”` : "in view";
+      tCount.textContent = `${list.length.toLocaleString("en-GB")} ${list.length === 1 ? "record" : "records"} ${where}`;
+      tCaption.textContent = `Records ${where}, by year`;
+      document.getElementById("table-title").textContent = tableQuery ? "Search results" : "In view";
+      tMore.hidden = list.length <= MAX_ROWS;
+      tMore.textContent = tableQuery ? `Showing the first ${MAX_ROWS}. Add a word to narrow the search.` : `Showing the first ${MAX_ROWS}. Zoom in to see the rest.`;
+    }
+    const scheduleTable = () => { clearTimeout(tableTimer); tableTimer = setTimeout(renderTable, 150); };
+
+    // ---- Selection -------------------------------------------------------------------
+    // One record can be selected, from a table row or by clicking it on the chart. It stays
+    // until it is dismissed on purpose (the card's ×, Escape, another selection, or a click on
+    // empty chart): it survives drags, zooms, layer switches and closing the table. A ring
+    // marks it, a pinned card shows its reading, and when it is out of view a marker at the
+    // edge points back to it. Hover keeps its own, separate popover.
+    const ring = document.getElementById("focus-ring");
+    const card = document.getElementById("pin-card");
+    const cardBody = document.getElementById("pin-body");
+    const edge = document.getElementById("pin-edge");
+    let selected = null, selectTimer = 0;
+    const cardSize = { maxW: 0, id: null, w: 0, h: 0 };
+    const pinMore = document.getElementById("pin-more");
+    pinMore.onclick = () => {
+      const open = !card.classList.contains("is-open");
+      card.classList.toggle("is-open", open);
+      pinMore.setAttribute("aria-expanded", String(open));
+      pinMore.textContent = open ? "Read less" : "Read more";
+      if (!open) card.scrollTop = 0;
+      cardSize.id = null;
+      drawSelection();
+    };
+
+    // Jump so the record sits in the middle of what can be seen: beside the table panel on
+    // wide screens, or the whole window on phones, where the panel closes.
+    function goToRecord(r, now) {
+      const s = r.source, phone = matchMedia("(max-width: 720px)").matches;
+      if (phone && tableOn) setTable(false, { focus: false });
+      const cs = vp().getContainerSize(), cr = viewer.element.getBoundingClientRect();
+      const pr = panel.getBoundingClientRect();
+      const freeL = 0;
+      const freeW = !phone && tableOn && pr.width ? Math.max(cs.x * 0.4, pr.left - cr.left - 16) : cs.x;
+      // Image px per screen px: the record plus a margin fits the free area, never closer than
+      // 1800 image px across the window.
+      const k = Math.max(1800 / cs.x, (s.w + 400) / freeW, (s.h + 300) / cs.y);
+      const left = s.x + s.w / 2 - (freeL + freeW / 2) * k, top = s.y + s.h / 2 - (cs.y / 2) * k;
+      const rect = vp().imageToViewportRectangle(left, top, cs.x * k, cs.y * k);
+      // fitBoundsWithConstraints in one step: applyConstraints after an animated fitBounds
+      // measured the old zoom and dragged the view away from records near the edges.
+      travel((n) => vp().fitBoundsWithConstraints(rect, n), now);
+    }
+
+    function select(r, { jump = false, now = false } = {}) {
+      if (!r) return deselect();
+      // Hit tests on the rebuilt layer return copies; keep the table's own record.
+      selected = records?.find((x) => x.id === r.id) ?? r;
+      cardBody.innerHTML = readingHTML(selected);
+      card.classList.remove("is-open");
+      pinMore.setAttribute("aria-expanded", "false");
+      pinMore.textContent = "Read more";
+      cardSize.id = null; // measure afresh
+      card.setAttribute("aria-label", `Selected: ${describe(selected).title}`);
+      markRows();
+      if (tip.dataset.for === selected.id) tip.hidden = true;
+      if (jump) {
+        goToRecord(selected, now);
+        // Let the move settle before drawing, so the card does not chase the animation.
+        hideSelection();
+        clearTimeout(selectTimer);
+        if (now) drawSelection();
+        else selectTimer = setTimeout(drawSelection, reduce ? 140 : 520);
+      } else drawSelection();
+      saveUrl();
+    }
+    function deselect() {
+      if (!selected) return;
+      selected = null;
+      clearTimeout(selectTimer);
+      hideSelection();
+      markRows();
+      saveUrl();
+    }
+    function hideSelection() { ring.hidden = true; card.hidden = true; edge.hidden = true; }
+
+    function drawSelection() {
+      if (!selected) return hideSelection();
+      const m = 16, cr = viewer.element.getBoundingClientRect(), b = screenRect(selected.source), pad = 6;
+      const x = cr.left + b.x - pad, y = cr.top + b.y - pad, w = b.width + 2 * pad, h = b.height + 2 * pad;
+      // What is not covered by the table panel (beside it on wide screens, above it on phones).
+      const pr = panel.getBoundingClientRect(), open = tableOn && pr.width > 0;
+      const side = open && pr.width < innerWidth * 0.8;
+      const area = { l: 0, t: 0, r: side ? pr.left : innerWidth, b: open && !side ? pr.top : innerHeight };
+      const inView = x + w > area.l && x < area.r && y + h > area.t && y < area.b;
+      Object.assign(ring.style, { width: `${Math.round(w)}px`, height: `${Math.round(h)}px`, transform: `translate(${Math.round(x)}px, ${Math.round(y)}px)` });
+      ring.hidden = !inView;
+      card.hidden = !inView;
+      edge.hidden = inView;
+      if (inView) {
+        // Under the ring, left-aligned with it; above it if there is no room below; narrowed
+        // to the space beside the panel, or over the panel when that space is too tight.
+        let minX = area.l + m, room = area.r;
+        // Too tight beside the panel to read: let the card sit over it (it stacks above).
+        if (room - m - minX < 220) room = innerWidth;
+        const maxW = Math.min(360, room - m - minX);
+        const maxH = area.b - area.t - 2 * m;
+        if (cardSize.maxW !== maxW || cardSize.id !== selected.id || cardSize.maxH !== maxH) {
+          card.style.maxWidth = `${maxW}px`;
+          card.style.maxHeight = `${maxH}px`;
+          // Read more only when there is more: the quote is cut, or the card is open.
+          const quote = cardBody.querySelector(".quote");
+          pinMore.hidden = !card.classList.contains("is-open") && !(quote && quote.scrollHeight > quote.clientHeight + 1);
+          Object.assign(cardSize, { maxW, maxH, id: selected.id, w: card.offsetWidth, h: card.offsetHeight });
+        }
+        const cw = cardSize.w, ch = cardSize.h, maxY = area.b - m;
+        let cy = y + h + 8;
+        if (cy + ch > maxY) cy = y - 8 - ch;
+        const cx = Math.max(minX, Math.min(room - m - cw, x));
+        card.style.transform = `translate(${Math.round(cx)}px, ${Math.round(Math.max(m, Math.min(maxY - ch, cy)))}px)`;
+        return;
+      }
+      // Off screen: a marker on the nearest edge of the free area, pointing at the record.
+      const cxr = x + w / 2, cyr = y + h / 2;
+      const ew = edge.offsetWidth, eh = edge.offsetHeight;
+      const ex = Math.max(area.l + m, Math.min(area.r - m - ew, cxr - ew / 2));
+      const ey = Math.max(area.t + 64, Math.min(area.b - 160 - eh, cyr - eh / 2));
+      const dir = cxr < area.l ? "left" : cxr > area.r ? "right" : cyr < area.t ? "up" : "down";
+      edge.dataset.dir = dir;
+      edge.querySelector(".arrow").textContent = { left: "←", right: "→", up: "↑", down: "↓" }[dir];
+      edge.style.transform = `translate(${Math.round(ex)}px, ${Math.round(ey)}px)`;
+    }
+    viewer.addHandler("update-viewport", () => { if (selected) drawSelection(); });
+    addEventListener("resize", () => { if (selected) drawSelection(); });
+    document.getElementById("pin-close").onclick = () => deselect();
+    edge.onclick = () => { if (selected) select(selected, { jump: true }); };
+
+    // Clicks select, taps too; a click on empty chart clears. Drags never count (OSD only
+    // reports "quick" clicks that did not move).
+    viewer.addHandler("canvas-click", (e) => {
+      if (!e.quick || !records) return;
+      const r = viewer.element.getBoundingClientRect();
+      const hit = findAt(r.left + e.position.x, r.top + e.position.y);
+      tip.hidden = true;
+      hit ? select(hit) : deselect();
+    });
+
+    // The selected row in the table: highlighted, and announced as current.
+    function markRows() {
+      for (const tr of tBody.children) {
+        const on = !!selected && tr.dataset.id === selected.id;
+        tr.classList.toggle("is-selected", on);
+        on ? tr.setAttribute("aria-current", "true") : tr.removeAttribute("aria-current");
+      }
+    }
+
+    async function setTable(on, { focus = true } = {}) {
+      tableOn = on;
+      creditRect = null; // the search box widens while results are open
+      tToggle.setAttribute("aria-pressed", String(on && !tableQuery));
+      panel.hidden = !on;
+      document.documentElement.dataset.table = on ? "open" : "closed";
+      if (on) {
+        await loadData();
+        lastKey = "";
+        renderTable();
+        if (focus) tSearch.focus();
+      } else if (panel.contains(document.activeElement)) tSearch.focus();
+      saveUrl();
+    }
+    document.getElementById("table-close").onclick = () => setTable(false);
+    tSearch.addEventListener("input", () => { tableQuery = tSearch.value.trim(); lastKey = ""; scheduleTable(); saveUrl(); });
+    panel.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Escape") selected ? deselect() : setTable(false);
+    });
+    viewer.addHandler("animation-finish", () => { if (tableOn && !tableQuery) scheduleTable(); });
+    viewer.addHandler("viewport-change", () => { if (tableOn && !tableQuery) scheduleTable(); });
+    addEventListener("keydown", (e) => {
+      // Escape lets go of the selection first, then closes the table.
+      if (e.key === "Escape" && selected) { deselect(); return; }
+      if (e.key === "Escape" && tableOn) { setTable(false); return; }
+      if ((e.key === "t" || e.key === "T") && !e.metaKey && !e.ctrlKey && !e.altKey && !panel.contains(e.target)) { e.preventDefault(); setTable(!tableOn); }
+    });
+    viewer.addHandler("open", () => {
+      const q = new URLSearchParams(location.search);
+      if (q.get("table") === "1") { tableQuery = q.get("q") ?? ""; tSearch.value = tableQuery; setTable(true, { focus: false }); }
+      // A linked selection: select it where the link's view already is, or go to it if the
+      // link gives no year.
+      const sel = q.get("sel");
+      if (sel) loadData().then(() => {
+        const r = records.find((x) => x.id === sel);
+        if (r) select(r, { jump: !q.get("year") });
+      });
+    });
+
+    // ---- Go to a year ----------------------------------------------------------------
+    // The year readout is also the way to say where to go: click it (or press G), type
+    // "1066", "650 BC" or "AD 33", Enter. It keeps the zoom in Zoom movement.
+    const nowShow = document.getElementById("now-show"), nowForm = document.getElementById("now-form");
+    const nowInput = document.getElementById("now-input"), nowError = document.getElementById("now-error");
+    function readYear(text) {
+      const t = String(text ?? "").toLowerCase().replace(/[.,\s]/g, "");
+      const m = /^(ad)?(\d{1,4})(bc|ad|bce|ce)?$/.exec(t);
+      if (!m) return null;
+      const n = Number(m[2]);
+      return m[3] === "bc" || m[3] === "bce" ? -n : n;
+    }
+    function openYear() {
+      nowShow.hidden = true; nowForm.hidden = false; nowError.hidden = true;
+      nowInput.value = ""; nowInput.focus();
+    }
+    function closeYear({ focus = true } = {}) {
+      if (nowForm.hidden) return;
+      nowForm.hidden = true; nowShow.hidden = false;
+      lastLabel = ""; updateYear();
+      if (focus) nowShow.focus();
+    }
+    nowShow.onclick = openYear;
+    nowForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const t = readYear(nowInput.value);
+      if (t === null || t < -4004 || t > 1881) {
+        nowError.textContent = "Type a year between 4004 BC and AD 1881, like 1066 or 650 BC.";
+        nowError.hidden = false;
+        return;
+      }
+      closeYear();
+      goToYear(t, true); // Enter is a key: nothing triggered from the keyboard animates
+    });
+    // Aim at the middle of the year, not its edge, so the readout shows the year asked for.
+    function goToYear(t, now) {
+      t = Math.max(-4004, Math.min(1881, t));
+      goToImageX(xAt(Math.min(1881, t + 0.5)), now);
+    }
+    // Put the marker on image x m: through the inverse of the edge slide, keeping the zoom.
+    function goToImageX(m, now) {
+      const half = mode === "scroll" ? (ASPECT * containerAspect() * IMG_W) / 2 : (vp().getBounds().width * IMG_W) / 2;
+      const x = centreFor(m, half) / IMG_W;
+      travel((n) => {
+        if (mode === "scroll") fitHeightAt(x, n);
+        else vp().panTo(new OpenSeadragon.Point(x, vp().getCenter().y), n);
+      }, now);
+    }
+
+    // ---- Scrubbing the line ------------------------------------------------------------
+    // Hold the blue line (or drag the year pill) and move it: the line follows the pointer
+    // and the readout reads the year under it. Within 64px of either edge the chart scrolls
+    // by itself, faster nearer the edge. Let go and the chart glides that year back to the
+    // marker's place, the line riding along on it. A click on the pill without a drag still
+    // opens the year field.
+    let scrubbing = null, edgeFrame = 0, suppressClick = false;
+    function startScrub(e, source) {
+      if (e.button > 0) return;
+      scrubbing = { id: e.pointerId, source, x0: e.clientX, live: source === nowLine };
+      try { source.setPointerCapture(e.pointerId); } catch {}
+      if (scrubbing.live) beginScrub(e.clientX);
+    }
+    function beginScrub(x) {
+      scrubbing.live = true;
+      pinX = null;
+      scrubX = x;
+      tip.hidden = true;
+      nowLine.classList.add("is-scrubbing");
+      document.documentElement.classList.add("is-scrubbing");
+      lastLabel = ""; updateYear();
+    }
+    function moveScrub(e) {
+      if (!scrubbing || e.pointerId !== scrubbing.id) return;
+      if (!scrubbing.live) {
+        if (Math.abs(e.clientX - scrubbing.x0) < 4) return;
+        beginScrub(e.clientX);
+      }
+      scrubX = Math.max(0, Math.min(innerWidth, e.clientX));
+      lastLabel = ""; updateYear();
+      if (!edgeFrame) edgeFrame = requestAnimationFrame(edgeScroll);
+    }
+    function edgeScroll() {
+      edgeFrame = 0;
+      if (!scrubbing?.live || scrubX === null) return;
+      const zone = 64, left = scrubX, right = innerWidth - scrubX;
+      const push = left < zone ? -(zone - left) : right < zone ? zone - right : 0;
+      if (!push) return;
+      // Gentle at the start of the zone, quicker against the edge: at most 24px a frame.
+      panPx(Math.sign(push) * (Math.abs(push) / zone) ** 2 * 24, 0, true);
+      lastLabel = ""; updateYear();
+      edgeFrame = requestAnimationFrame(edgeScroll);
+    }
+    function endScrub(e) {
+      if (!scrubbing || e.pointerId !== scrubbing.id) return;
+      const wasLive = scrubbing.live;
+      scrubbing = null;
+      cancelAnimationFrame(edgeFrame); edgeFrame = 0;
+      nowLine.classList.remove("is-scrubbing");
+      document.documentElement.classList.remove("is-scrubbing");
+      if (!wasLive) return;
+      suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+      const m = imageXAtScreen(scrubX);
+      scrubX = null;
+      // The line stays on the scrubbed year while the chart carries it to the marker's place.
+      pinX = m;
+      goToImageX(m, e.type === "pointercancel");
+      clearTimeout(endScrub.t);
+      endScrub.t = setTimeout(() => { pinX = null; lastLabel = ""; updateYear(); saveUrl(); }, reduce ? 200 : 900);
+    }
+    for (const el of [nowLine, nowShow]) {
+      el.addEventListener("pointerdown", (e) => startScrub(e, el));
+      el.addEventListener("pointermove", moveScrub);
+      el.addEventListener("pointerup", endScrub);
+      el.addEventListener("pointercancel", endScrub);
+    }
+    viewer.addHandler("animation-finish", () => { if (pinX !== null && !scrubbing) { pinX = null; lastLabel = ""; updateYear(); } });
+    // The pill's click opens the year field, but not at the end of a drag.
+    nowShow.addEventListener("click", (e) => { if (suppressClick) e.stopImmediatePropagation(); }, true);
+
+    // Keyboard: the line is a slider. Left and Right move 10 years (Shift: 100), Page keys
+    // 100, Home and End the ends. Immediate, like every keyboard move.
+    nowLine.addEventListener("keydown", (e) => {
+      const t = Math.round(yearAt(markerPx()) ?? 0);
+      const big = e.shiftKey ? 100 : 10;
+      const next = { ArrowLeft: t - big, ArrowRight: t + big, ArrowDown: t - big, ArrowUp: t + big,
+        PageDown: t - 100, PageUp: t + 100, Home: -4004, End: 1881 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault(); e.stopPropagation();
+      goToYear(next, true);
+    });
+    nowInput.addEventListener("input", () => { nowError.hidden = true; });
+    nowForm.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") closeYear(); });
+    nowInput.addEventListener("blur", () => setTimeout(() => { if (!nowForm.contains(document.activeElement)) closeYear({ focus: false }); }, 0));
+
+    // ---- Search field ----------------------------------------------------------------
+    // Typing opens the results panel; clearing the field turns it back into "what's in view".
+    // Enter selects the first result. Its keys never reach the chart's shortcuts.
+    const searchForm = document.getElementById("search");
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!tableQuery) return;
+      renderTable();
+      tBody.querySelector("tr button")?.click();
+    });
+    searchForm.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key !== "Escape") return;
+      if (selected) deselect();
+      else if (tSearch.value) { tSearch.value = ""; tableQuery = ""; lastKey = ""; scheduleTable(); saveUrl(); }
+      else { setTable(false); tSearch.blur(); }
+      e.preventDefault();
+    });
+    tSearch.addEventListener("input", () => { if (tSearch.value.trim() && !tableOn) setTable(true, { focus: false }); });
+    tToggle.onclick = () => {
+      // "List what's in view": the panel without a search.
+      closeView();
+      if (tableOn && !tableQuery) return setTable(false);
+      tSearch.value = ""; tableQuery = ""; lastKey = "";
+      setTable(true, { focus: false });
+    };
+
+    // ---- View menu -------------------------------------------------------------------
+    const viewMenu = document.getElementById("view-menu"), viewToggle = document.getElementById("view-toggle");
+    function openView() {
+      viewMenu.hidden = false; viewToggle.setAttribute("aria-expanded", "true");
+      viewMenu.querySelector("button[aria-pressed='true']")?.focus({ preventScroll: true });
+    }
+    function closeView({ focus = false } = {}) {
+      if (viewMenu.hidden) return false;
+      viewMenu.hidden = true; viewToggle.setAttribute("aria-expanded", "false");
+      if (focus) viewToggle.focus();
+      return true;
+    }
+    viewToggle.onclick = () => (viewMenu.hidden ? openView() : closeView());
+    viewMenu.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeView({ focus: true }); } });
+    // Moves through the chart close the menu; switches (layer, movement, boxes) leave it open.
+    for (const id of ["start", "whole"]) document.getElementById(id).addEventListener("click", () => closeView());
+    addEventListener("pointerdown", (e) => {
+      if (!viewMenu.hidden && !viewMenu.contains(e.target) && !viewToggle.contains(e.target)) closeView();
+    }, true);
+
+    // Keys that open things: / or Cmd/Ctrl-K for search, G for a year. Escape lets go of
+    // what is open, one layer at a time: the menu, then the selection, then the panel.
+    addEventListener("keydown", (e) => {
+      const typing = e.target.closest?.("input, textarea, [contenteditable]");
+      if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)) { e.preventDefault(); tSearch.focus(); tSearch.select(); return; }
+      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "/") { e.preventDefault(); tSearch.focus(); tSearch.select(); }
+      else if (e.key === "g" || e.key === "G") { e.preventDefault(); if (!nowBox.hidden) openYear(); }
+      else if (e.key === "Escape" && closeView({ focus: true })) e.stopImmediatePropagation();
+    }, true);
+
+    const hint = document.getElementById("hint");
+    const hide = () => hint.classList.add("gone");
+    viewer.addHandler("canvas-drag", hide);
+    viewer.addHandler("canvas-scroll", hide);
+    setTimeout(hide, 6000);
+  </script>
+</body>
+</html>

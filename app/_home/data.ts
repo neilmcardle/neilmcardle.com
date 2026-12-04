@@ -135,6 +135,14 @@ export const PLAY: Piece[] = [
     image: "/home/peek/self-healing-checkout.jpg",
   },
   {
+    id: "adams-chart",
+    title: "Adams' Synchronological Chart",
+    line: "World history from 1881, read and searchable.",
+    kind: "Historactive",
+    href: "/explorations/adams-chart",
+    image: "/home/peek/adams-chart.jpg",
+  },
+  {
     id: "world",
     title: "A History of the World",
     line: "300,000 years on a globe.",

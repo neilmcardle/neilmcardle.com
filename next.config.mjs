@@ -76,6 +76,14 @@ const nextConfig = {
         destination: "/chess/index.html",
       },
       { source: "/pixel-bonsai", destination: "/pixel-bonsai/index.html" },
+      {
+        source: "/explorations/adams-chart",
+        destination: "/adams-chart/index.html",
+      },
+      {
+        source: "/explorations/adams-chart/",
+        destination: "/adams-chart/index.html",
+      },
       { source: "/pixel-bonsai/", destination: "/pixel-bonsai/index.html" },
       ...(speakui
         ? [

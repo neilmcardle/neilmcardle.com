@@ -66,6 +66,11 @@ export const SECTIONS: Section[] = [
     title: "Explorations",
     entries: [
       {
+        name: "Adams' Synchronological Chart",
+        line: "World history from 1881, read into data you can search and scrub.",
+        href: "/work/adams-chart",
+      },
+      {
         name: "Self-healing checkout",
         line: "A checkout that fixes its own errors.",
         href: "/explorations/self-healing-checkout",
