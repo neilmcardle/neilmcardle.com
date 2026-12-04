@@ -1,5 +1,6 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Calendar } from "./Calendar";
 import SAMPLE_RESULT from "./_lib/sample-result.json";
 import type { Item, Result } from "./_lib/schema";
@@ -35,6 +36,29 @@ export function Demo() {
   const [rows, setRows] = useState<Row[]>(() => toRows(SAMPLE));
   const [cal, setCal] = useState<Cal>(null);
   const [sent, setSent] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const stepsRef = useRef<HTMLElement>(null);
+
+  function go(next: boolean) {
+    const swap = () => {
+      flushSync(() => setSent(next));
+      const top = stepsRef.current?.getBoundingClientRect().top ?? 0;
+      if (top < 0)
+        window.scrollTo({ top: scrollY + top - 96, behavior: "instant" });
+    };
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduce) return swap();
+    const root = document.documentElement;
+    flushSync(() => setMoving(true));
+    root.classList.add("gx-vt");
+    const t = document.startViewTransition(swap);
+    t.finished.finally(() => {
+      root.classList.remove("gx-vt");
+      setMoving(false);
+    });
+  }
+  const vt = (id: number) =>
+    moving ? { viewTransitionName: `gx-t-${id}` } : undefined;
 
   const shown = rows;
   const good = rows.filter((r) => r.state === "kept");
@@ -63,7 +87,9 @@ export function Demo() {
         key={r.id}
         className={`item${r.state === "kept" ? " kept" : ""}${r.state === "dropped" ? " wrong" : ""}`}
       >
-        <span className="title">{r.title}</span>
+        <span className="title" style={vt(r.id)}>
+          {r.title}
+        </span>
         <div
           className="votes"
           role="group"
@@ -190,7 +216,7 @@ export function Demo() {
         )}
       </div>
 
-      <section className="steps" aria-label="Next steps">
+      <section className="steps" aria-label="Next steps" ref={stepsRef}>
         {!sent && <h2 id="steps-h">Next steps</h2>}
         {shown.length === 0 && (
           <p className="status">No commitments in this meeting.</p>
@@ -203,7 +229,7 @@ export function Demo() {
           <button
             className="primary"
             disabled={left > 0 || good.length === 0}
-            onClick={() => setSent(true)}
+            onClick={() => go(true)}
           >
             Send to-dos to the team
           </button>
@@ -239,14 +265,16 @@ export function Demo() {
               <ul>
                 {items.map((r) => (
                   <li key={r.id}>
-                    {r.title}
+                    <span className="sent-title" style={vt(r.id)}>
+                      {r.title}
+                    </span>
                     {r.due && <span>{r.due}</span>}
                   </li>
                 ))}
               </ul>
             </div>
           ))}
-          <button className="plain" onClick={() => setSent(false)}>
+          <button className="plain" onClick={() => go(false)}>
             Back to the list
           </button>
         </div>

@@ -811,3 +811,56 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+.gx .sent li .sent-title {
+  width: fit-content;
+}
+.gx .title {
+  width: fit-content;
+}
+html.gx-vt .gx .frame {
+  view-transition-name: gx-frame;
+}
+html.gx-vt .gx .study {
+  view-transition-name: gx-below;
+}
+html.gx-vt .gx .sent {
+  animation: none;
+}
+html.gx-vt::view-transition-group(*) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0, 1);
+}
+html.gx-vt::view-transition-group(gx-frame) {
+  overflow: clip;
+  border-radius: 12px;
+}
+html.gx-vt::view-transition-old(gx-frame),
+html.gx-vt::view-transition-new(gx-frame) {
+  height: 100%;
+  object-fit: none;
+  object-position: top;
+}
+html.gx-vt::view-transition-old(gx-frame) {
+  animation: gx-vt-out 96ms cubic-bezier(0.2, 0.8, 0, 1) both;
+}
+html.gx-vt::view-transition-new(gx-frame) {
+  animation: gx-vt-in 240ms cubic-bezier(0.2, 0.8, 0, 1) 96ms both;
+}
+html.gx-vt::view-transition-old(root),
+html.gx-vt::view-transition-new(root) {
+  animation: none;
+}
+@keyframes gx-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes gx-vt-in {
+  from {
+    opacity: 0;
+  }
+}
+html.gx-vt::view-transition-old(*):only-child {
+  animation-duration: 160ms;
+}
