@@ -56,6 +56,16 @@ export const WORK: Piece[] = [
     image: "/home/peek/performance-ui.jpg",
     local: true,
   },
+  {
+    id: "adams-chart-work",
+    title: "Adams' Synchronological Chart",
+    line: "World history from 1881, read and searchable.",
+    kind: "Historactive",
+    href: "/work/adams-chart",
+    live: { label: "Open Chart", href: "/explorations/adams-chart" },
+    image: "/home/peek/adams-chart.jpg",
+    local: true,
+  },
 ];
 
 export const APPS: Piece[] = [

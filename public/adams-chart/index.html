@@ -1519,14 +1519,19 @@
       lastLabel = ""; updateYear();
       if (!edgeFrame) edgeFrame = requestAnimationFrame(edgeScroll);
     }
+    // Speed is per second, not per frame, so it is the same on a 60 Hz and a 120 Hz screen.
+    let edgeLast = 0;
     function edgeScroll() {
       edgeFrame = 0;
-      if (!scrubbing?.live || scrubX === null) return;
+      if (!scrubbing?.live || scrubX === null) { edgeLast = 0; return; }
       const zone = 64, left = scrubX, right = innerWidth - scrubX;
       const push = left < zone ? -(zone - left) : right < zone ? zone - right : 0;
-      if (!push) return;
-      // Gentle at the start of the zone, quicker against the edge: at most 24px a frame.
-      panPx(Math.sign(push) * (Math.abs(push) / zone) ** 2 * 24, 0, true);
+      if (!push) { edgeLast = 0; return; }
+      const now = performance.now();
+      const dt = edgeLast ? Math.min(0.05, (now - edgeLast) / 1000) : 1 / 60;
+      edgeLast = now;
+      // Gentle at the start of the zone, quicker against the edge: at most 1,440px a second.
+      panPx(Math.sign(push) * (Math.abs(push) / zone) ** 2 * 1440 * dt, 0, true);
       lastLabel = ""; updateYear();
       edgeFrame = requestAnimationFrame(edgeScroll);
     }
