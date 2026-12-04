@@ -36,6 +36,7 @@ export function Demo() {
   const [rows, setRows] = useState<Row[]>(() => toRows(SAMPLE));
   const [cal, setCal] = useState<Cal>(null);
   const [sent, setSent] = useState(false);
+  const [voted, setVoted] = useState(false);
 
   const shown = rows;
   const good = rows.filter((r) => r.state === "kept");
@@ -44,6 +45,7 @@ export function Demo() {
   const update = (id: number, patch: Partial<Row>) =>
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   const setState = useCallback((id: number, state: State) => {
+    setVoted(true);
     setRows((rs) => {
       return rs.map((x) => (x.id === id ? { ...x, state } : x));
     });
@@ -54,12 +56,16 @@ export function Demo() {
   const win = useRef<HTMLDivElement>(null);
   const steps = useRef<HTMLElement>(null);
   const [below, setBelow] = useState(true);
+  const [arrived, setArrived] = useState(false);
   useEffect(() => {
     const w = win.current;
     const s = steps.current;
     if (!w || !s) return;
     const io = new IntersectionObserver(
-      ([e]) => setBelow(!e.isIntersecting && e.boundingClientRect.top > 0),
+      ([e]) => {
+        setBelow(!e.isIntersecting && e.boundingClientRect.top > 0);
+        if (e.isIntersecting) setArrived(true);
+      },
       { root: w, rootMargin: "0px 0px -120px 0px" },
     );
     io.observe(s);
@@ -267,10 +273,17 @@ export function Demo() {
 
           <section
             ref={steps}
-            className={`steps${sent ? " is-sent" : ""}`}
+            className={`steps${sent ? " is-sent" : ""}${arrived && !voted ? " arrived" : ""}`}
             aria-label="Next steps"
           >
-            <h2 id="steps-h">Next steps</h2>
+            <h2 id="steps-h">
+              Next steps
+              {!sent && (
+                <span className="hint">
+                  Thumbs up or down each one, then send
+                </span>
+              )}
+            </h2>
             {shown.length === 0 && (
               <p className="status">No commitments in this meeting.</p>
             )}

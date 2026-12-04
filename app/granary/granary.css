@@ -1059,3 +1059,62 @@
 .gx .study {
   margin-top: 32px;
 }
+.gx .steps h2 .hint {
+  font: 400 13px/1.5 var(--sans);
+  color: var(--muted);
+}
+
+.gx .to-steps::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 1px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.gx .to-steps.on::before {
+  animation: pulse 2.4s var(--ease) 0.8s infinite;
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 1.35 1.6;
+  }
+}
+
+.gx .vote::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.gx .steps.arrived:not(.is-sent) h2 + .item .vote::before {
+  animation: pulse-once 3s var(--ease) 0.3s 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gx .to-steps.on::before,
+  .gx .steps.arrived .vote::before {
+    animation: none;
+  }
+}
+@keyframes pulse-once {
+  0% {
+    opacity: 0.9;
+    scale: 1;
+  }
+  37%,
+  100% {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
