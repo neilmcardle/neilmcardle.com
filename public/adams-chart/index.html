@@ -113,6 +113,15 @@
   }
   .credit b { color: var(--color-ink); font-weight: var(--weight-subject); }
   .credit-source { display: block; }
+  /* The way to the case study, from the chart itself. */
+  .credit .credit-made { display: block; width: fit-content; margin-top: var(--space-1); color: var(--color-ink); }
+  /* The same link for phones, where the title card gives way to search. */
+  .menu-made {
+    display: none; align-items: center; height: var(--size-button-height); padding: 0 var(--size-button-pad);
+    border-radius: var(--radius-pill); color: var(--color-ink); font-weight: var(--weight-button); text-decoration: none;
+  }
+  .menu-made:focus-visible { outline: var(--size-focus-width) solid var(--color-ink); outline-offset: var(--size-focus-offset); }
+  @media (hover: hover) and (pointer: fine) { .menu-made:hover { background: var(--color-raised-hover); } }
   /* Narrower windows: the title keeps to two short lines beside the year, and the scan's
      credit moves into View (still one click away, as the licence asks). */
   @media (max-width: 960px) {
@@ -382,6 +391,7 @@
     .hint { display: none; }
     /* Search across the top; the title gives way, its credit moves into View. */
     .credit { display: none; }
+    .menu-made { display: flex; }
     .view-menu .menu-credit { display: block; }
     .search { left: var(--space-4); width: auto; }
     .search kbd { display: none; }
@@ -437,7 +447,7 @@
     </div>
   </section>
 
-  <p class="credit raised"><b>Adams' Synchronological Chart</b>, 1881<span class="credit-source">Scan: <a href="https://www.davidrumsey.com/luna/servlet/s/qe3j3h" target="_blank" rel="noopener">David Rumsey Map Collection</a></span></p>
+  <p class="credit raised"><b>Adams' Synchronological Chart</b>, 1881<span class="credit-source">Scan: <a href="https://www.davidrumsey.com/luna/servlet/s/qe3j3h" target="_blank" rel="noopener">David Rumsey Map Collection</a></span><a class="credit-made" href="/work/adams-chart">How I made this</a></p>
   <form class="search raised" id="search" role="search">
     <label class="sr-only" for="table-search">Search the chart</label>
     <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
@@ -463,6 +473,7 @@
           <button id="start"><span>Go to the start</span></button>
           <button class="zoom-only" id="whole"><span>Show the whole chart</span></button>
           <button id="table-toggle" aria-pressed="false" aria-controls="table-panel"><span>List what's in view</span></button>
+          <a class="menu-made" href="/work/adams-chart"><span>How I made this</span></a>
         </div>
         <details class="keys">
           <summary>Keyboard shortcuts</summary>
