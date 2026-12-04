@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Calendar } from "./Calendar";
 import SAMPLE_RESULT from "./_lib/sample-result.json";
 import { SAMPLE_NOTES } from "./_lib/sample";
@@ -53,25 +53,29 @@ export function Demo() {
 
   const win = useRef<HTMLDivElement>(null);
   const steps = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
+  const [below, setBelow] = useState(true);
+  useEffect(() => {
     const w = win.current;
     const s = steps.current;
     if (!w || !s) return;
-    let moved = false;
-    const go = () => {
-      if (moved) return;
-      w.scrollTop = s.offsetTop - 96;
-    };
-    const stop = () => (moved = true);
-    go();
-    document.fonts.ready.then(() => requestAnimationFrame(go));
-    w.addEventListener("wheel", stop, { once: true, passive: true });
-    w.addEventListener("touchstart", stop, { once: true, passive: true });
-    return () => {
-      w.removeEventListener("wheel", stop);
-      w.removeEventListener("touchstart", stop);
-    };
+    const io = new IntersectionObserver(
+      ([e]) => setBelow(!e.isIntersecting && e.boundingClientRect.top > 0),
+      { root: w, rootMargin: "0px 0px -120px 0px" },
+    );
+    io.observe(s);
+    return () => io.disconnect();
   }, []);
+  const toSteps = () => {
+    const w = win.current;
+    const s = steps.current;
+    if (!w || !s) return;
+    w.scrollTo({
+      top: s.offsetTop - 32,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+  };
 
   function item(r: Row, i: number) {
     const people = Array.from(
@@ -317,6 +321,22 @@ export function Demo() {
             </div>
           )}
         </div>
+        <button
+          className={`to-steps${below ? " on" : ""}`}
+          inert={!below}
+          onClick={toSteps}
+        >
+          Next steps
+          <svg
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden
+          >
+            <path d="M6 2v7.5M2.5 6L6 9.5 9.5 6" />
+          </svg>
+        </button>
       </div>
 
       <div className="after">

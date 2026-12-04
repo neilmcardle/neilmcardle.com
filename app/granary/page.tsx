@@ -7,8 +7,7 @@ import { SAMPLE_TRANSCRIPT } from "./_lib/sample";
 import "./granary.css";
 
 export const metadata: Metadata = {
-  title:
-    "Quickly check meeting to-dos against the meeting transcript · Neil McArdle",
+  title: "Make meeting to-dos editable and actionable · Neil McArdle",
   description:
     "A design study: checking AI action items against the line they came from.",
   robots: { index: false, follow: false },
@@ -21,10 +20,9 @@ export default function Page() {
         <p className="by">
           A design study by <Link href="/">Neil McArdle</Link>.
         </p>
-        <h1>Quickly check meeting to-dos against the meeting transcript</h1>
+        <h1>Make meeting to-dos editable and actionable</h1>
         <p className="lede">
-          After a meeting, keep, drop or fix each to-do against the meeting
-          transcript.
+          Keep, drop or update each to-do along with a transcript snippet.
         </p>
 
         <Demo />
