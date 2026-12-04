@@ -1,6 +1,5 @@
 "use client";
-import { useCallback, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useCallback, useState } from "react";
 import { Calendar } from "./Calendar";
 import SAMPLE_RESULT from "./_lib/sample-result.json";
 import type { Item, Result } from "./_lib/schema";
@@ -36,36 +35,10 @@ export function Demo() {
   const [rows, setRows] = useState<Row[]>(() => toRows(SAMPLE));
   const [cal, setCal] = useState<Cal>(null);
   const [sent, setSent] = useState(false);
-  const [moving, setMoving] = useState(false);
-  const stepsRef = useRef<HTMLElement>(null);
-
-  function go(next: boolean) {
-    const swap = () => {
-      flushSync(() => setSent(next));
-      const top = stepsRef.current?.getBoundingClientRect().top ?? 0;
-      if (top < 0)
-        window.scrollTo({ top: scrollY + top - 96, behavior: "instant" });
-    };
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!document.startViewTransition || reduce) return swap();
-    const root = document.documentElement;
-    flushSync(() => setMoving(true));
-    root.classList.add("gx-vt");
-    const t = document.startViewTransition(swap);
-    t.finished.finally(() => {
-      root.classList.remove("gx-vt");
-      setMoving(false);
-    });
-  }
-  const vt = (id: number) =>
-    moving ? { viewTransitionName: `gx-t-${id}` } : undefined;
 
   const shown = rows;
   const good = rows.filter((r) => r.state === "kept");
   const left = rows.filter((r) => r.state === "open").length;
-  const byOwner = Array.from(new Set(good.map((r) => r.owner ?? ""))).map(
-    (o) => [o, good.filter((r) => (r.owner ?? "") === o)] as const,
-  );
 
   const update = (id: number, patch: Partial<Row>) =>
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -77,7 +50,7 @@ export function Demo() {
 
   const closeCal = useCallback(() => setCal(null), []);
 
-  function item(r: Row) {
+  function item(r: Row, i: number) {
     const people = Array.from(
       new Set([...meta.attendees, ...(r.owner ? [r.owner] : [])]),
     );
@@ -86,53 +59,69 @@ export function Demo() {
       <div
         key={r.id}
         className={`item${r.state === "kept" ? " kept" : ""}${r.state === "dropped" ? " wrong" : ""}`}
+        style={{ "--i": i } as React.CSSProperties}
       >
-        <span className="title" style={vt(r.id)}>
-          {r.title}
-        </span>
-        <div
-          className="votes"
-          role="group"
-          aria-label={`Is this right: ${r.title}`}
-        >
-          <button
-            className="vote"
-            aria-pressed={r.state === "kept"}
-            aria-label="Good"
-            onClick={() => setState(r.id, r.state === "kept" ? "open" : "kept")}
+        <span className="title">{r.title}</span>
+        <div className="state">
+          <div
+            className="votes"
+            role="group"
+            aria-label={`Is this right: ${r.title}`}
+            inert={sent}
           >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-              aria-hidden
+            <button
+              className="vote"
+              aria-pressed={r.state === "kept"}
+              aria-label="Good"
+              onClick={() =>
+                setState(r.id, r.state === "kept" ? "open" : "kept")
+              }
             >
-              <path d="M6.5 9l3-6.25c1.1 0 2 .9 2 2V7.5h4.1a1.5 1.5 0 0 1 1.48 1.75l-1 6A1.5 1.5 0 0 1 14.6 16.5H6.5z" />
-              <path d="M6.5 9H3.5v7.5h3" />
-            </svg>
-          </button>
-          <button
-            className="vote down"
-            aria-pressed={r.state === "dropped"}
-            aria-label="Incorrect"
-            onClick={() =>
-              setState(r.id, r.state === "dropped" ? "open" : "dropped")
-            }
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M6.5 9l3-6.25c1.1 0 2 .9 2 2V7.5h4.1a1.5 1.5 0 0 1 1.48 1.75l-1 6A1.5 1.5 0 0 1 14.6 16.5H6.5z" />
+                <path d="M6.5 9H3.5v7.5h3" />
+              </svg>
+            </button>
+            <button
+              className="vote down"
+              aria-pressed={r.state === "dropped"}
+              aria-label="Incorrect"
+              onClick={() =>
+                setState(r.id, r.state === "dropped" ? "open" : "dropped")
+              }
+            >
+              <svg
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M13.5 11l-3 6.25c-1.1 0-2-.9-2-2V12.5H4.4a1.5 1.5 0 0 1-1.48-1.75l1-6A1.5 1.5 0 0 1 5.4 3.5h8.1z" />
+                <path d="M13.5 11h3V3.5h-3" />
+              </svg>
+            </button>
+          </div>
+          <span
+            className={`sent-to${r.state === "kept" && !r.owner ? " none" : ""}`}
+            aria-hidden={!sent}
           >
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-              aria-hidden
-            >
-              <path d="M13.5 11l-3 6.25c-1.1 0-2-.9-2-2V12.5H4.4a1.5 1.5 0 0 1-1.48-1.75l1-6A1.5 1.5 0 0 1 5.4 3.5h8.1z" />
-              <path d="M13.5 11h3V3.5h-3" />
-            </svg>
-          </button>
+            {r.state !== "kept"
+              ? "Not sent"
+              : !r.owner
+                ? "Not sent, no owner"
+                : r.owner === "Me"
+                  ? "Added to your list"
+                  : `Sent to ${r.owner}`}
+          </span>
         </div>
         <div className="row">
           <span className={`chip${r.owner ? "" : " none"}`}>
@@ -216,67 +205,57 @@ export function Demo() {
         )}
       </div>
 
-      <section className="steps" aria-label="Next steps" ref={stepsRef}>
-        {!sent && <h2 id="steps-h">Next steps</h2>}
+      <section
+        className={`steps${sent ? " is-sent" : ""}`}
+        aria-label="Next steps"
+      >
+        <h2 id="steps-h">Next steps</h2>
         {shown.length === 0 && (
           <p className="status">No commitments in this meeting.</p>
         )}
-        {!sent && shown.map((r) => item(r))}
+        {shown.map((r, i) => item(r, i))}
       </section>
 
-      {!sent && shown.length > 0 && (
-        <div className="finish">
-          <button
-            className="primary"
-            disabled={left > 0 || good.length === 0}
-            onClick={() => go(true)}
-          >
-            Send to-dos to the team
-          </button>
-          <span className="status" aria-live="polite">
-            {left > 0
-              ? `${left} still to check`
-              : good.length === 0
-                ? "Nothing marked good"
-                : `Everyone gets their own to-dos`}
-          </span>
-        </div>
-      )}
-
-      {sent && (
-        <div className="sent" role="status">
-          <p className="sent-h">
-            <svg
-              viewBox="0 0 18 18"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              aria-hidden
+      {shown.length > 0 && (
+        <div className={`finish${sent ? " is-sent" : ""}`}>
+          <div className="finish-ask" inert={sent}>
+            <button
+              className="primary"
+              disabled={left > 0 || good.length === 0}
+              onClick={() => setSent(true)}
             >
-              <circle cx="9" cy="9" r="7.25" />
-              <path d="M5.75 9.25l2.25 2.25 4.25-4.5" />
-            </svg>
-            Next steps sent to{" "}
-            {meta.attendees.filter((a) => a !== "Me").join(", ")}
-          </p>
-          {byOwner.map(([owner, items]) => (
-            <div key={owner} className={`sent-group${owner ? "" : " none"}`}>
-              <p className="sent-who">{owner || "No owner yet"}</p>
-              <ul>
-                {items.map((r) => (
-                  <li key={r.id}>
-                    <span className="sent-title" style={vt(r.id)}>
-                      {r.title}
-                    </span>
-                    {r.due && <span>{r.due}</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-          <button className="plain" onClick={() => go(false)}>
-            Back to the list
-          </button>
+              Send to-dos to the team
+            </button>
+            <span className="status">
+              {left > 0
+                ? `${left} still to check`
+                : good.length === 0
+                  ? "Nothing marked good"
+                  : ""}
+            </span>
+          </div>
+          <div className="finish-done" role="status" inert={!sent}>
+            {sent && (
+              <>
+                <svg
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden
+                >
+                  <circle cx="9" cy="9" r="7.25" />
+                  <path d="M5.75 9.25l2.25 2.25 4.25-4.5" />
+                </svg>
+                <span>
+                  Sent to {meta.attendees.filter((a) => a !== "Me").join(", ")}
+                </span>
+                <button className="plain" onClick={() => setSent(false)}>
+                  Edit
+                </button>
+              </>
+            )}
+          </div>
         </div>
       )}
 
