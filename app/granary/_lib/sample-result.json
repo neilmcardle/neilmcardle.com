@@ -1,0 +1,86 @@
+{
+  "title": "Pricing page and plan picker",
+  "attendees": ["Priya", "Tom", "Dana", "Me"],
+  "items": [
+    {
+      "title": "Send the updated deck to Dana",
+      "owner": "Tom",
+      "due": "Friday",
+      "speaker": "Tom",
+      "timestamp": "02:44",
+      "quote": "I'll get the updated deck over to Dana by Friday.",
+      "kind": "direct",
+      "verified": true
+    },
+    {
+      "title": "Book five picker test sessions",
+      "owner": "Me",
+      "due": "Next week",
+      "speaker": "Me",
+      "timestamp": "03:40",
+      "quote": "I can book five sessions for next week, same recruiter as last time.",
+      "kind": "direct",
+      "verified": true
+    },
+    {
+      "title": "Test both versions of the comparison table",
+      "owner": "Me",
+      "due": null,
+      "speaker": "Me",
+      "timestamp": "03:52",
+      "quote": "Yes, both versions.",
+      "kind": "direct",
+      "verified": true
+    },
+    {
+      "title": "Decide the annual discount",
+      "owner": null,
+      "due": "Before launch",
+      "speaker": "Priya",
+      "timestamp": "05:10",
+      "quote": "We need to land the annual discount before launch, it's blocking everything.",
+      "kind": "implied",
+      "verified": true
+    },
+    {
+      "title": "Pull churn by plan",
+      "owner": "Priya",
+      "due": null,
+      "speaker": "Priya",
+      "timestamp": "07:02",
+      "quote": "Let me pull churn by plan, I think I have it somewhere.",
+      "kind": "direct",
+      "verified": true
+    },
+    {
+      "title": "Clean up the FAQ",
+      "owner": null,
+      "due": null,
+      "speaker": "Tom",
+      "timestamp": "11:48",
+      "quote": "The FAQ is a mess, someone should look at it at some point.",
+      "kind": "unsure",
+      "verified": true
+    },
+    {
+      "title": "Check if legal needs the refund line",
+      "owner": null,
+      "due": null,
+      "speaker": "Priya",
+      "timestamp": "12:30",
+      "quote": "I wonder if legal needs to see the refund line.",
+      "kind": "unsure",
+      "verified": true
+    },
+    {
+      "title": "Tell support about the price change",
+      "owner": "Dana",
+      "due": "Thursday",
+      "speaker": "Dana",
+      "timestamp": "18:01",
+      "quote": "Sure, I'll tell them Thursday.",
+      "kind": "direct",
+      "verified": true
+    }
+  ]
+}
