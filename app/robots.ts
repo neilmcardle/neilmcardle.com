@@ -7,15 +7,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
 
-        disallow: [
-          "/api/",
-          "/auth/",
-          "/portfolio/",
-          "/portfolio-unlock",
-          "/cabin",
-          "/kids-academy",
-          "/wepray",
-        ],
+        disallow: ["/api/", "/auth/", "/cabin", "/kids-academy", "/wepray"],
       },
     ],
     sitemap: [

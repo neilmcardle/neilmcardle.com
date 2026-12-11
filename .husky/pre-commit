@@ -24,4 +24,8 @@ fi
 echo "  Linting..."
 npm run lint || { echo "    ❌ Lint failed"; exit 1; }
 
+# 6. Run unit tests
+echo "  Testing..."
+npm run test --silent || { echo "    ❌ Tests failed"; exit 1; }
+
 echo "✓ All pre-commit checks passed"

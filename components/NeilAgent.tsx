@@ -19,7 +19,6 @@ const HIDDEN_ROUTES = [
   "/kids-academy",
   "/spark",
   "/wepray",
-  "/portfolio-unlock",
   "/cabin",
   "/privacy",
   "/doodlewire",
