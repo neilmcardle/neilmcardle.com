@@ -76,7 +76,26 @@ function isLocal(hostname: string) {
   );
 }
 
-const KEPT_PAGES = new Set(["/", "/cv", "/privacy", "/opengraph-image"]);
+const KEPT_PAGES = new Set([
+  "/",
+  "/cv",
+  "/privacy",
+  "/opengraph-image",
+  "/work",
+  "/work/avis",
+  "/work/performance-ui",
+  "/work/adams-chart",
+  "/work/makeebook",
+  "/explorations/self-healing-checkout",
+  "/explorations/history-of-ui",
+  "/writing/history-of-design-tools",
+  "/writing/history-of-design-tools/scorecard",
+  "/writing/what-designers-are-saying",
+  "/ui-taste",
+  "/ui-taste/",
+  "/explorations/adams-chart",
+  "/explorations/adams-chart/",
+]);
 const KEPT_PREFIXES = ["/_next/", "/api/", "/auth/", "/make-ebook", "/start"];
 
 function isKept(pathname: string) {

@@ -43,11 +43,6 @@ export const EXPERIENCE: Role[] = [
 export const PROJECTS = [
   { title: "Makeebook", href: "https://makeebook.ink", show: "makeebook.ink" },
   {
-    title: "Coverly",
-    href: "https://neilmcardle.com/coverly",
-    show: "neilmcardle.com/coverly",
-  },
-  {
     title: "DoodleWire",
     href: "https://apps.apple.com/us/app/doodlewire/id6771274835",
     show: "App Store",

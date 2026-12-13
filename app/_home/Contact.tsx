@@ -29,7 +29,6 @@ export default function Contact() {
       </button>
       <a href="https://www.linkedin.com/in/neilmcardle/">LinkedIn</a>
       <a href="https://x.com/BetterNeil">X</a>
-      <a href="/suggest">Suggest a change</a>
     </p>
   );
 }

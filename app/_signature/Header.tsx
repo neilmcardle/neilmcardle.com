@@ -13,7 +13,9 @@ export default function Header({
   role = true,
   back,
   backLabel = "Work",
+  nav = true,
 }: {
+  nav?: boolean;
   role?: boolean;
   back?: string;
   backLabel?: string;
@@ -48,16 +50,18 @@ export default function Header({
       ) : (
         <span />
       )}
-      <nav className={styles.nav}>
-        <Link href={`${home}#work`}>Work</Link>
-        {WRITING_PUBLIC ? (
-          <Link className={styles.extra} href={`${home}#writing`}>
-            Writing
-          </Link>
-        ) : null}
-        <Link href={`${home}#play`}>Playground</Link>
-        <a href={contact}>Contact</a>
-      </nav>
+      {nav ? (
+        <nav className={styles.nav}>
+          <Link href={`${home}#work`}>Work</Link>
+          {WRITING_PUBLIC ? (
+            <Link className={styles.extra} href={`${home}#writing`}>
+              Writing
+            </Link>
+          ) : null}
+          <Link href={`${home}#play`}>Playground</Link>
+          <a href={contact}>Contact</a>
+        </nav>
+      ) : null}
     </header>
   );
 }

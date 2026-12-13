@@ -8,7 +8,6 @@ import SignOff from "@/app/_signature/SignOff";
 import bar from "@/app/_signature/case.module.css";
 import { Markdown, slug, type Sizes } from "./markdown";
 import Contents from "./Contents";
-import { WRITING_PUBLIC } from "@/app/_home/data";
 import styles from "./article.module.css";
 
 export const UNLISTED = {
@@ -31,11 +30,11 @@ export function readArticle(path: string) {
 export default function Article({
   path,
   sizes,
-  back = WRITING_PUBLIC ? "/#writing" : "/",
-  backLabel = WRITING_PUBLIC ? "Writing" : "Home",
+  back = "/work",
+  backLabel = "Work",
   after,
   wide = false,
-  endLabel = WRITING_PUBLIC ? "More writing" : "Home",
+  endLabel = "More work",
 }: {
   path: string;
   sizes?: Sizes;
@@ -60,7 +59,7 @@ export default function Article({
   return (
     <Shell>
       <div className={bar.bar}>
-        <Header back={back} backLabel={backLabel} />
+        <Header back={back} backLabel={backLabel} nav={false} />
       </div>
       <Contents sections={sections} />
       <main id="main" className={styles.main}>

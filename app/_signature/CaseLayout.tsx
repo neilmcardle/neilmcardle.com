@@ -42,7 +42,11 @@ export default function CaseLayout({
   return (
     <Shell>
       <div className={styles.bar}>
-        <Header home={home} back={home === "/" ? "/#work" : `${home}#work`} />
+        <Header
+          home={home}
+          back={home === "/" ? "/work" : `${home}#work`}
+          nav={false}
+        />
       </div>
       <main id="main">
         {hero}

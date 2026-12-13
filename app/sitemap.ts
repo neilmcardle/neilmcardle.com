@@ -17,5 +17,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.5,
     },
+    ...[
+      "/work",
+      "/work/avis",
+      "/work/performance-ui",
+      "/work/adams-chart",
+      "/work/makeebook",
+      "/writing/history-of-design-tools",
+      "/writing/what-designers-are-saying",
+      "/explorations/history-of-ui",
+    ].map((path) => ({
+      url: `${base}${path}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
   ];
 }

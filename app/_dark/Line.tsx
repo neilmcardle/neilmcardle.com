@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Dots from "./Dots";
 import styles from "./dark.module.css";
 
@@ -127,6 +128,9 @@ export default function Line() {
               </svg>
             </button>
           </span>
+          <Link className={`${styles.cv} ${styles.workLink}`} href="/work">
+            Work
+          </Link>
           <a
             className={styles.cv}
             href="/cv"

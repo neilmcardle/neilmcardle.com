@@ -472,7 +472,6 @@ export default function Finale({
         </div>
         {signOff ? (
           <div className={styles.links}>
-            <a href="/suggest">Suggest a change</a>
             <a href="https://www.linkedin.com/in/neilmcardle/">LinkedIn</a>
             <a href="https://x.com/BetterNeil">X</a>
           </div>
@@ -505,7 +504,6 @@ export default function Finale({
                   {footCopied ? "Email copied" : "Copy email"}
                 </button>
               ) : null}
-              <a href="/suggest">Suggest a change</a>
               <a href="https://www.linkedin.com/in/neilmcardle/">LinkedIn</a>
               <a href="https://x.com/BetterNeil">X</a>
             </div>
