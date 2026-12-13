@@ -63,7 +63,10 @@ export default function CvPage() {
           </span>
           <span className={styles.tools}>
             <Link href="/" className={styles.back}>
-              neilmcardle.com
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M13 8H3.5M7.5 4 3.5 8l4 4" />
+              </svg>
+              Back
             </Link>
             <a href={CV_PDF} download className={styles.download}>
               Download PDF
