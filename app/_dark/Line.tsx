@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import Dots from "./Dots";
 import styles from "./dark.module.css";
@@ -55,6 +56,14 @@ export default function Line() {
           <path d="M45 45L32 31.2985V18H45V45Z" />
           <path d="M18 18L32 31.6343L32 45L18 45L18 18Z" />
         </svg>
+        <Image
+          className={styles.avatar}
+          src="/neil-avatar.webp"
+          alt=""
+          width={64}
+          height={64}
+          priority
+        />
         <div className={styles.intro}>
           <div className={styles.nameRow}>
             <h1 className={styles.name}>Neil McArdle</h1>
