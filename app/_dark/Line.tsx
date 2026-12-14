@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Dots from "./Dots";
+import ExperiencePanel from "./ExperiencePanel";
+import Featured from "./Featured";
 import styles from "./dark.module.css";
 
 const INSTALL = "npx skills@latest add neilmcardle/skills";
@@ -45,6 +47,7 @@ export default function Line() {
       setCopiedWhat(null);
     }
   };
+  const [cv, setCv] = useState<HTMLElement | null>(null);
   const copied = copiedWhat === "install";
   const emailCopied = copiedWhat === "email";
 
@@ -73,6 +76,7 @@ export default function Line() {
         <button
           type="button"
           className={styles.install}
+          data-copied={copied ? "" : undefined}
           onClick={() => copy("install")}
           aria-label={
             copied
@@ -81,11 +85,31 @@ export default function Line() {
           }
         >
           <code>{INSTALL}</code>
-          <span className={styles.copied} aria-live="polite">
-            {copied ? "Copied" : ""}
+          <span className={styles.toast} aria-hidden="true">
+            Copied
           </span>
         </button>
         <nav className={styles.links} aria-label="Elsewhere">
+          <Link
+            className={`${styles.cv} ${styles.workLink}`}
+            href="/cv"
+            aria-expanded={cv ? true : undefined}
+            onClick={(event) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.button !== 0 ||
+                !window.matchMedia("(min-width: 1280px)").matches
+              )
+                return;
+              event.preventDefault();
+              setCv(cv ? null : event.currentTarget);
+            }}
+          >
+            Experience
+          </Link>
+          <span className={styles.divider} aria-hidden="true" />
           {SOCIALS.map(({ label, href, path }) => (
             <a
               key={label}
@@ -104,7 +128,13 @@ export default function Line() {
               </svg>
             </a>
           ))}
-          <span className={styles.pill}>
+          <span
+            className={styles.pill}
+            data-copied={emailCopied ? "" : undefined}
+          >
+            <span className={styles.toast} aria-hidden="true">
+              Copied
+            </span>
             <a
               className={styles.icon}
               href={`mailto:${EMAIL}`}
@@ -125,37 +155,41 @@ export default function Line() {
                   : `Copy email address ${EMAIL}`
               }
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                {emailCopied ? (
-                  <path d="M3.5 8.5 6.5 11.5 12.5 4.5" />
-                ) : (
-                  <>
-                    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-                    <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" />
-                  </>
-                )}
+              <svg
+                className={styles.copyGlyph}
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+                <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" />
+              </svg>
+              <svg
+                className={styles.tick}
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path pathLength={1} d="M3.5 8.5 6.5 11.5 12.5 4.5" />
               </svg>
             </button>
           </span>
-          <Link className={`${styles.cv} ${styles.workLink}`} href="/work">
-            Work
-          </Link>
-          <a
-            className={styles.cv}
-            href="/cv"
-            target="_blank"
-            rel="noopener"
-            aria-label="CV, opens in a new tab"
-          >
-            CV
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
-            </svg>
-          </a>
           <span className={styles.srOnly} aria-live="polite">
-            {emailCopied ? "Email address copied" : ""}
+            {emailCopied
+              ? "Email address copied"
+              : copied
+                ? "Install command copied"
+                : ""}
           </span>
         </nav>
+        <Featured />
+        <Link className={styles.more} href="/work">
+          More work
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" />
+          </svg>
+        </Link>
+        {cv ? (
+          <ExperiencePanel opener={cv} onClose={() => setCv(null)} />
+        ) : null}
       </div>
     </main>
   );

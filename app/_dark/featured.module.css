@@ -1,0 +1,526 @@
+.card {
+  --raised: #161615;
+  --raised-hover: #1d1d1b;
+  --edge:
+    0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.4),
+    0 2px 4px 0 rgb(0 0 0 / 0.3);
+  --ease: cubic-bezier(0.2, 0.8, 0, 1);
+  position: relative;
+  width: min(480px, 100%);
+  margin-top: 16px;
+  border-radius: 20px;
+  background: var(--raised);
+  box-shadow: var(--edge);
+  overflow: hidden;
+  text-align: left;
+  animation: card-in 0.4s var(--ease) 0.1s both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.glide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 68px;
+  background: var(--raised-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.24s var(--ease),
+    opacity 0.16s var(--ease);
+}
+
+.glide.on {
+  opacity: 1;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 68px;
+  padding: 0 16px 0 12px;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  animation: row-in 0.4s var(--ease) both;
+  animation-delay: calc(0.18s + var(--i) * 0.06s);
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+.row + .row {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+.row:focus-visible {
+  outline: 2px solid #ecebe7;
+  outline-offset: -4px;
+  border-radius: 20px;
+}
+
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: #fff;
+  transition: scale 0.16s var(--ease);
+}
+
+.tile svg,
+.headTile svg {
+  width: 24px;
+  height: 24px;
+}
+
+.fill {
+  fill: currentColor;
+}
+
+.stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.row:active .tile {
+  scale: 0.96;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+.title {
+  color: #ecebe7;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.line {
+  overflow: hidden;
+  color: #8f8c86;
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #64625d;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    translate 0.24s var(--ease),
+    stroke 0.16s var(--ease);
+}
+
+.current .arrow {
+  stroke: #ecebe7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .arrow,
+  .row:focus-visible .arrow {
+    translate: 3px 0;
+    stroke: #ecebe7;
+  }
+
+  .row .line {
+    transition: color 0.16s var(--ease);
+  }
+
+  .row:hover .line {
+    color: #b9b6af;
+  }
+}
+
+/* the side panel: a shortened case study, desktop only */
+.panel {
+  --bg: #0d0d0c;
+  --ink: #ecebe7;
+  --muted: #8f8c86;
+  --line: #252422;
+  --frame: #1d1d1b;
+  --frame-hover: #232321;
+  --underline: #48463f;
+  --ease: cubic-bezier(0.2, 0.8, 0, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --gutter: 20px;
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  bottom: 0;
+  left: calc(50% + 240px + 64px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  max-width: 560px;
+  padding-right: 40px;
+  color: var(--ink);
+  text-align: left;
+  animation: panel-in 0.4s var(--ease) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 24px 0;
+  }
+}
+
+.panel.leaving {
+  animation: panel-out 0.16s var(--ease-in) both;
+}
+
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    translate: 16px 0;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 28px 0 16px;
+}
+
+.headTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: #000;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+
+.headTile svg {
+  width: 18px;
+  height: 18px;
+}
+
+.headTitle {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #8f8c86;
+  cursor: pointer;
+  transition:
+    background 0.16s var(--ease),
+    color 0.16s var(--ease),
+    scale 0.16s var(--ease);
+}
+
+.headButton:active {
+  scale: 0.96;
+}
+
+.headButton svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.headButton:focus-visible {
+  outline: 2px solid #ecebe7;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .headButton:hover {
+    background: rgb(255 255 255 / 0.08);
+    color: #ecebe7;
+  }
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-right: -16px;
+  padding: 8px 16px 48px 0;
+  mask-image: linear-gradient(
+    transparent,
+    #000 24px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+}
+
+.waiting {
+  height: 240px;
+}
+
+.page {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  margin-top: 28px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #ecebe7;
+  color: #0d0d0c;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: scale 0.16s var(--ease);
+}
+
+.page:active {
+  scale: 0.96;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .row {
+    animation-name: fade-in;
+  }
+
+  .panel {
+    animation: fade-in 0.2s linear both;
+  }
+
+  .panel.leaving {
+    animation: fade-out 0.12s linear both;
+  }
+
+  .glide {
+    transition: opacity 0.16s linear;
+  }
+
+  .row:hover .arrow {
+    translate: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .row {
+    height: auto;
+    min-height: 68px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .line {
+    white-space: normal;
+    text-wrap: pretty;
+  }
+}
+
+/* the experience panel, mirrored on the left */
+.panel.left {
+  left: max(40px, calc(50% - 304px - 560px));
+  right: calc(50% + 304px);
+  padding-right: 0;
+  animation-name: left-in;
+}
+
+.panel.left.leaving {
+  animation-name: left-out;
+}
+
+@keyframes left-in {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+
+@keyframes left-out {
+  to {
+    opacity: 0;
+    translate: -16px 0;
+  }
+}
+
+.headPill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background 0.16s var(--ease),
+    scale 0.16s var(--ease);
+}
+
+.headPill:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .headPill:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+}
+
+.say {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.cvSection {
+  margin-top: 32px;
+}
+
+.cvLabel {
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.06);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.cvList {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cvRole p {
+  margin: 0;
+}
+
+.cvPair {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+}
+
+.cvName {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.cvWhen,
+.cvLink {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cvLink {
+  text-decoration: none;
+}
+
+.cvRole .cvTitle {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cvRole .cvNote {
+  margin-top: 6px;
+  color: #b9b6af;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.cvName:hover,
+  .cvLink:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--underline);
+    text-underline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel.left {
+    animation: fade-in 0.2s linear both;
+  }
+
+  .panel.left.leaving {
+    animation: fade-out 0.12s linear both;
+  }
+}
