@@ -524,3 +524,43 @@
     animation: fade-out 0.12s linear both;
   }
 }
+
+/* a single-row card: its hover surface sits on the row itself */
+.solo {
+  margin-top: 0;
+  animation-delay: 0.3s;
+}
+
+.solo .row {
+  animation-delay: 0.36s;
+}
+
+.solo .row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--raised-hover);
+  opacity: 0;
+  transition: opacity 0.16s var(--ease);
+}
+
+.solo .row > * {
+  position: relative;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .solo .row:hover::before {
+    opacity: 1;
+  }
+
+  .solo .row:hover .arrow {
+    translate: 2px -2px;
+  }
+}
+
+.kind {
+  flex: none;
+  margin-right: -4px;
+  color: #64625d;
+  font-size: 13px;
+}

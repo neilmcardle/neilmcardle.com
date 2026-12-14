@@ -6,6 +6,7 @@ import Link from "next/link";
 import Dots from "./Dots";
 import ExperiencePanel from "./ExperiencePanel";
 import Featured from "./Featured";
+import Writing from "./Writing";
 import styles from "./dark.module.css";
 
 const INSTALL = "npx skills@latest add neilmcardle/skills";
@@ -187,6 +188,7 @@ export default function Line() {
             <path d="M3 8h10M9 4l4 4-4 4" />
           </svg>
         </Link>
+        <Writing />
         {cv ? (
           <ExperiencePanel opener={cv} onClose={() => setCv(null)} />
         ) : null}
