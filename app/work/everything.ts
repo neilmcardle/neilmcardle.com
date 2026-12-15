@@ -126,11 +126,6 @@ export const SECTIONS: Section[] = [
         line: "From Sketchpad to the prompt box.",
         href: "/writing/history-of-design-tools",
       },
-      {
-        name: "What designers are saying",
-        line: "A year of design podcasts, counted.",
-        href: "/writing/what-designers-are-saying",
-      },
     ],
   },
   {

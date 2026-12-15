@@ -24,7 +24,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       "/work/adams-chart",
       "/work/makeebook",
       "/writing/history-of-design-tools",
-      "/writing/what-designers-are-saying",
       "/explorations/history-of-ui",
     ].map((path) => ({
       url: `${base}${path}`,

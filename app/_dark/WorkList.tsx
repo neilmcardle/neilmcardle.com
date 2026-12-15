@@ -32,11 +32,6 @@ const WRITING = [
     href: "/writing/history-of-design-tools",
   },
   {
-    title: "What designers are saying",
-    line: "A year of design talk, counted and read",
-    href: "/writing/what-designers-are-saying",
-  },
-  {
     title: "A Brief History of UI",
     line: "Sixty years of interfaces",
     href: "/explorations/history-of-ui",

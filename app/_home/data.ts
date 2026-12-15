@@ -103,15 +103,6 @@ export const WRITING: Piece[] = [
     image: "/writing/history-of-design-tools/sketchpad-1963.png",
     local: true,
   },
-  {
-    id: "what-designers-are-saying",
-    title: "What designers are saying",
-    line: "A year of design talk, counted and read.",
-    kind: "Article",
-    href: "/writing/what-designers-are-saying",
-    image: "/writing/what-designers-are-saying/chart-term-shifts.svg",
-    local: true,
-  },
 ];
 
 export const STORIES: Piece[] = [

@@ -90,7 +90,6 @@ const KEPT_PAGES = new Set([
   "/explorations/history-of-ui",
   "/writing/history-of-design-tools",
   "/writing/history-of-design-tools/scorecard",
-  "/writing/what-designers-are-saying",
   "/ui-taste",
   "/ui-taste/",
   "/explorations/adams-chart",
