@@ -80,6 +80,7 @@ const KEPT_PAGES = new Set([
   "/",
   "/cv",
   "/privacy",
+  "/qr",
   "/opengraph-image",
   "/work",
   "/work/avis",
