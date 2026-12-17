@@ -571,3 +571,78 @@
   color: #64625d;
   font-size: 13px;
 }
+
+/* the Cafe Bot eyes: an occasional blink and a look to each side */
+.glance,
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.glance {
+  animation: glance 12s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.blink {
+  animation: blink 12s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes glance {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  18%,
+  30% {
+    transform: translateX(-3.2px);
+  }
+  36%,
+  62% {
+    transform: translateX(0);
+  }
+  68%,
+  78% {
+    transform: translateX(3.2px);
+  }
+  84%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes blink {
+  0%,
+  44%,
+  46%,
+  50%,
+  63%,
+  88%,
+  89.5%,
+  91%,
+  100% {
+    transform: scale(1);
+  }
+  45%,
+  88.75%,
+  90.25% {
+    transform: scale(1, 0.12);
+  }
+  55%,
+  58% {
+    transform: scale(1.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glance,
+  .blink {
+    animation: none;
+  }
+}
+
+/* a wordmark in a tile, sized by its width */
+.logo {
+  display: block;
+  width: 28px;
+  height: auto;
+}

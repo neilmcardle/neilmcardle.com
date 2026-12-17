@@ -10,16 +10,16 @@ type Article = {
 
 const ARTICLES: Article[] = [
   {
-    title: "Digital Builders at Cafe Bot",
-    line: "Who I met at Grind and what they're building",
-    href: "https://x.com/BetterNeil/article/2133017243759849733",
-    eyes: true,
-  },
-  {
     title: "The next handoff is a SKILL.md",
     line: "A skill is now a design deliverable",
     href: "https://x.com/BetterNeil/status/2132620757058678890",
     label: ".md",
+  },
+  {
+    title: "Digital Builders at Cafe Bot",
+    line: "Who I met at Grind and what they're building",
+    href: "https://x.com/BetterNeil/article/2133017243759849733",
+    eyes: true,
   },
 ];
 
@@ -39,8 +39,12 @@ export default function Writing() {
           {article.eyes ? (
             <span className={styles.tile}>
               <svg viewBox="0 0 24 24" className={styles.fill}>
-                <rect x="6.4" y="7" width="4.6" height="10" rx="2.3" />
-                <rect x="13" y="7" width="4.6" height="10" rx="2.3" />
+                <g className={styles.glance}>
+                  <g className={styles.blink}>
+                    <rect x="6.4" y="7" width="4.6" height="10" rx="2.3" />
+                    <rect x="13" y="7" width="4.6" height="10" rx="2.3" />
+                  </g>
+                </g>
               </svg>
             </span>
           ) : (
