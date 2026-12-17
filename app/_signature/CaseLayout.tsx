@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { Fact, Frame } from "@/app/work/CaseStudy";
+import type { Action, Fact, Frame } from "@/app/work/CaseStudy";
 import Shell from "./Shell";
 import Header from "./Header";
 import SignOff from "./SignOff";
@@ -28,9 +28,11 @@ export default function CaseLayout({
   frames,
   home = "/",
   brief,
+  action,
   children,
 }: {
   brief?: ReactNode;
+  action?: Action;
   hero: ReactNode;
   title?: string;
   overview: string;
@@ -52,7 +54,17 @@ export default function CaseLayout({
         {hero}
         <ScrollHint target="overview" />
         <section id="overview" className={`${shell.wrap} ${styles.intro}`}>
-          {title ? <h1 className={styles.title}>{title}</h1> : <span />}
+          <div>
+            {title ? <h1 className={styles.title}>{title}</h1> : null}
+            {action ? (
+              <a href={action.href} className={styles.action}>
+                {action.label}
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </a>
+            ) : null}
+          </div>
           <div>
             <p className={styles.overview}>
               <Lead text={overview} />

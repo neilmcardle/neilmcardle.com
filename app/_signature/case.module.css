@@ -160,3 +160,49 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* the one thing to do on a case study with a live piece: open it */
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-top: 28px;
+  padding: 0 18px 0 20px;
+  border-radius: 999px;
+  background: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  transition: scale 0.16s var(--ease);
+}
+
+/* beats the shell's link colour */
+.intro .action {
+  color: var(--bg);
+}
+
+.action svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.24s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover svg {
+    translate: 3px 0;
+  }
+}
+
+.action:active {
+  scale: 0.96;
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

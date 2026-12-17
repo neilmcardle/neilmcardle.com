@@ -572,6 +572,13 @@
   font-size: 13px;
 }
 
+/* on a phone the title needs the room; the arrow already says it leaves */
+@media (max-width: 480px) {
+  .kind {
+    display: none;
+  }
+}
+
 /* the Cafe Bot eyes: an occasional blink and a look to each side */
 .glance,
 .blink {

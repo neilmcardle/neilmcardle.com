@@ -8,6 +8,7 @@ export type Frame =
   | { kind: "custom"; id: string; node: ReactNode };
 
 export type Fact = { label: string; value: ReactNode };
+export type Action = { href: string; label: string };
 
 export default function CaseStudy({
   hero,
@@ -17,10 +18,12 @@ export default function CaseStudy({
   frames,
   home,
   brief,
+  action,
   children,
 }: {
   home?: string;
   brief?: ReactNode;
+  action?: Action;
   children?: ReactNode;
   hero: ReactNode;
   title?: string;
@@ -37,6 +40,7 @@ export default function CaseStudy({
       frames={frames}
       home={home}
       brief={brief}
+      action={action}
     >
       {children}
     </CaseLayout>

@@ -6,7 +6,7 @@ import { share } from "../shared-metadata";
 import styles from "./cv.module.css";
 
 const description =
-  "Neil McArdle, senior product designer in London. Experience, work and writing.";
+  "Neil McArdle, product designer in London. Experience, work and writing.";
 
 export const metadata: Metadata = {
   title: "CV · Neil McArdle",
