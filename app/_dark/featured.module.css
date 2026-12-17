@@ -85,6 +85,13 @@
   transition: scale 0.16s var(--ease);
 }
 
+.mono {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
 .tile svg,
 .headTile svg {
   width: 24px;
@@ -560,7 +567,7 @@
 
 .kind {
   flex: none;
-  margin-right: -4px;
+  margin-right: -10px;
   color: #64625d;
   font-size: 13px;
 }
