@@ -181,22 +181,6 @@ export const TOYS = [
 
 export const COLLECTION: Piece[] = [
   {
-    id: "plink-pond",
-    title: "Plink Pond",
-    line: "Skim stones across a pixel pond.",
-    kind: "Souvenir",
-    href: "/explorations/plink-pond",
-    image: "/home/peek/plink-pond.jpg",
-  },
-  {
-    id: "record-player",
-    title: "Record player",
-    line: "A suitcase record player you can open and play.",
-    kind: "Souvenir",
-    href: "/explorations/record-player",
-    image: "/home/peek/record-player.jpg",
-  },
-  {
     id: "cs6-book",
     title: "Illustrator CS6 book",
     line: "The book I taught myself Illustrator with.",

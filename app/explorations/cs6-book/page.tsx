@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { share } from "@/app/shared-metadata";
 import BookCard from "@/app/_home/BookCard";
-import styles from "../plink-pond/plink-pond.module.css";
+import styles from "./page.module.css";
 import book from "./cs6-book.module.css";
 import BackLink from "@/components/BackLink";
 
