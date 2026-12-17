@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 
 export const SITE_TITLE = "Neil McArdle · Product Designer";
 export const SITE_DESCRIPTION =
-  "Product designer in London. Checkout at Avis Budget Group, and makeebook, coverly and DoodleWire.";
+  "Neil McArdle designs the tools designers use. Performance UI, a design system written for agents; checkout at Avis; and Adams' Synchronological Chart.";
 export const SHARE_ALT =
-  "Neil McArdle standing in his painted studio, beside a card that reads: I'm Neil, a product designer and builder in London.";
+  "Neil McArdle's N mark and illustrated portrait on a dark dot grid, above the line: I design the tools designers use.";
 
 const SHARE_IMAGE = {
-  url: "/opengraph-image?v=studio3",
+  url: "/opengraph-image?v=home1",
   width: 1200,
   height: 630,
   alt: SHARE_ALT,

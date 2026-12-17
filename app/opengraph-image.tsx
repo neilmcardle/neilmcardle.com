@@ -8,9 +8,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/jpeg";
 
 export default async function OpenGraphImage() {
-  const image = await readFile(
-    join(process.cwd(), "public/og/studio-share.jpg"),
-  );
+  const image = await readFile(join(process.cwd(), "public/og/home-share.jpg"));
   return new Response(new Uint8Array(image), {
     headers: { "Content-Type": "image/jpeg" },
   });
