@@ -89,6 +89,7 @@ const KEPT_PAGES = new Set([
   "/work/makeebook",
   "/explorations/self-healing-checkout",
   "/explorations/history-of-ui",
+  "/writing",
   "/writing/history-of-design-tools",
   "/writing/history-of-design-tools/scorecard",
   "/ui-taste",

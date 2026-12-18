@@ -6,10 +6,10 @@ const description =
   "Designing Book Mind, the writing assistant in makeebook that only speaks when asked.";
 
 export const metadata: Metadata = {
-  title: "Makeebook · Neil McArdle",
+  title: "Book Mind · Neil McArdle",
   description,
   ...share({
-    title: "Makeebook · Neil McArdle",
+    title: "Book Mind · Neil McArdle",
     description,
     path: "/work/makeebook",
   }),

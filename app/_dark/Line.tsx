@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Dots from "./Dots";
 import ExperiencePanel from "./ExperiencePanel";
+import Soundtrack from "./Soundtrack";
 import Featured from "./Featured";
 import Writing from "./Writing";
 import styles from "./dark.module.css";
@@ -173,6 +174,8 @@ export default function Line() {
               </svg>
             </button>
           </span>
+          <span className={styles.divider} aria-hidden="true" />
+          <Soundtrack />
           <span className={styles.srOnly} aria-live="polite">
             {emailCopied
               ? "Email address copied"
@@ -189,6 +192,12 @@ export default function Line() {
           </svg>
         </Link>
         <Writing />
+        <Link className={styles.more} href="/writing">
+          More writing
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8h10M9 4l4 4-4 4" />
+          </svg>
+        </Link>
         {cv ? (
           <ExperiencePanel opener={cv} onClose={() => setCv(null)} />
         ) : null}

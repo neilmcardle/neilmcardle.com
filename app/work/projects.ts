@@ -35,7 +35,7 @@ const make = (
 
 export const PROJECTS: Record<string, Project> = Object.fromEntries([
   make("avis", "Avis checkout", AVIS),
-  make("makeebook", "Makeebook", MAKEEBOOK),
+  make("makeebook", "Book Mind", MAKEEBOOK),
   make("coverly", "Coverly", COVERLY),
   make("performance-ui", "Performance UI", PERFORMANCE_UI),
   make("doodlewire", "DoodleWire", DOODLEWIRE),

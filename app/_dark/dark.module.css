@@ -270,6 +270,24 @@
   width: min(560px, 100%);
 }
 
+.workWide {
+  width: min(960px, 100%);
+}
+
+.backRow {
+  justify-content: flex-start;
+  width: min(480px, 100%);
+  margin: -4px 0 -12px;
+}
+
+.workWide .backRow {
+  width: 100%;
+}
+
+.backRow .cv {
+  margin-left: -12px;
+}
+
 .home {
   display: grid;
   place-items: center;

@@ -6,7 +6,7 @@ export const CASES: Record<string, { overview: string; when: string }> = {
   },
   makeebook: {
     overview:
-      "I designed and built makeebook, an eBook editor for writers. Chapters are written and revised in a quiet, private workspace, then exported as EPUB, PDF and DOCX for Kindle, Apple Books and Kobo. Book Mind reads the whole manuscript and answers questions about it, only when the writer asks.",
+      "I designed Book Mind, the AI assistant inside makeebook, the eBook editor I built for writers. It reads the whole manuscript and answers questions about it, pointing to the chapters it used, and only when the writer asks. Most of my decisions were about restraint: when it speaks, what it may change, and where it sits on the screen.",
     when: "2024 to now",
   },
   coverly: {

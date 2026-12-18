@@ -295,6 +295,18 @@
   }
 }
 
+@property --top-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes top-fade {
+  to {
+    --top-fade: 24px;
+  }
+}
+
 .body {
   flex: 1;
   overflow-y: auto;
@@ -303,10 +315,13 @@
   padding: 8px 16px 48px 0;
   mask-image: linear-gradient(
     transparent,
-    #000 24px,
+    #000 var(--top-fade),
     #000 calc(100% - 48px),
     transparent
   );
+  animation: top-fade linear both;
+  animation-timeline: scroll(self);
+  animation-range: 0 24px;
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.2) transparent;
 }
