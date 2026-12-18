@@ -63,14 +63,34 @@ export default function Line() {
           <path d="M45 45L32 31.2985V18H45V45Z" />
           <path d="M18 18L32 31.6343L32 45L18 45L18 18Z" />
         </svg>
-        <Image
+        <span
           className={styles.avatar}
-          src="/neil-avatar.webp"
-          alt=""
-          width={64}
-          height={64}
-          priority
-        />
+          data-night={soundtrack.open || undefined}
+        >
+          <Image
+            src="/neil-avatar.webp"
+            alt=""
+            width={64}
+            height={64}
+            priority
+          />
+          <Image
+            className={styles.night}
+            src="/neil-avatar-night.webp"
+            alt=""
+            width={64}
+            height={64}
+            loading="eager"
+          />
+          <Image
+            className={styles.headphones}
+            src="/neil-avatar-headphones.webp"
+            alt=""
+            width={64}
+            height={64}
+            loading="eager"
+          />
+        </span>
         <div
           className={styles.intro}
           data-playing={soundtrack.open || undefined}
