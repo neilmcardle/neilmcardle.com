@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Dots from "./Dots";
 import ExperiencePanel from "./ExperiencePanel";
-import Soundtrack from "./Soundtrack";
+import { useSoundtrack } from "./Soundtrack";
 import Featured from "./Featured";
 import Writing from "./Writing";
 import styles from "./dark.module.css";
@@ -53,6 +53,8 @@ export default function Line() {
   const copied = copiedWhat === "install";
   const emailCopied = copiedWhat === "email";
 
+  const soundtrack = useSoundtrack();
+
   return (
     <main id="main" className={styles.root}>
       <Dots />
@@ -69,11 +71,15 @@ export default function Line() {
           height={64}
           priority
         />
-        <div className={styles.intro}>
+        <div
+          className={styles.intro}
+          data-playing={soundtrack.open || undefined}
+        >
           <div className={styles.nameRow}>
             <h1 className={styles.name}>Neil McArdle</h1>
           </div>
           <p className={styles.words}>I design the tools designers use.</p>
+          {soundtrack.open ? soundtrack.panel : null}
         </div>
         <button
           type="button"
@@ -175,7 +181,7 @@ export default function Line() {
             </button>
           </span>
           <span className={styles.divider} aria-hidden="true" />
-          <Soundtrack />
+          {soundtrack.button}
           <span className={styles.srOnly} aria-live="polite">
             {emailCopied
               ? "Email address copied"

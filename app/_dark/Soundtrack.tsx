@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { media } from "@/lib/media";
 import styles from "./dark.module.css";
 import player from "./soundtrack.module.css";
@@ -28,7 +27,7 @@ const clock = (seconds: number) => {
 const PLAY = "M5 3.2v9.6L12.6 8z";
 const PAUSE = "M5.5 3.5v9M10.5 3.5v9";
 
-export default function Soundtrack() {
+export function useSoundtrack() {
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -149,107 +148,98 @@ export default function Soundtrack() {
     setOpen(false);
   };
 
-  return (
-    <>
+  const button = (
+    <button
+      type="button"
+      className={styles.icon}
+      aria-label="Night city, an ambient soundtrack"
+      aria-pressed={playing}
+      data-active={open || undefined}
+      onClick={playing ? pause : play}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M6 11.5V3.8l7-1.6v7.8" />
+        <circle cx="4.2" cy="11.5" r="1.8" />
+        <circle cx="11.2" cy="10" r="1.8" />
+      </svg>
+    </button>
+  );
+
+  const panel = (
+    <section className={player.player} aria-label="Soundtrack player">
+      <img className={player.cover} src={COVER} alt="" width={44} height={44} />
+      <span className={player.text}>
+        <span className={player.title}>Night city</span>
+        <span className={player.status}>
+          {state === "loading" ? (
+            "Loading"
+          ) : state === "error" ? (
+            "Couldn't load, try again"
+          ) : (
+            <>
+              {playing ? "Playing" : "Paused"}
+              <span aria-hidden="true"> · </span>
+              <span className={player.time}>
+                {clock(elapsed)} / {clock(LENGTH)}
+              </span>
+            </>
+          )}
+        </span>
+      </span>
       <button
         type="button"
-        className={styles.icon}
-        aria-label="Night city, an ambient soundtrack"
-        aria-pressed={playing}
+        className={player.control}
+        aria-label={playing ? "Pause" : "Play"}
         onClick={playing ? pause : play}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M6 11.5V3.8l7-1.6v7.8" />
-          <circle cx="4.2" cy="11.5" r="1.8" />
-          <circle cx="11.2" cy="10" r="1.8" />
+          <path d={playing ? PAUSE : PLAY} />
         </svg>
       </button>
-      {open
-        ? createPortal(
-            <section className={player.player} aria-label="Soundtrack player">
-              <img
-                className={player.cover}
-                src={COVER}
-                alt=""
-                width={44}
-                height={44}
-              />
-              <span className={player.text}>
-                <span className={player.title}>Night city</span>
-                <span className={player.status}>
-                  {state === "loading" ? (
-                    "Loading"
-                  ) : state === "error" ? (
-                    "Couldn't load, try again"
-                  ) : (
-                    <>
-                      {playing ? "Playing" : "Paused"}
-                      <span aria-hidden="true"> · </span>
-                      <span className={player.time}>
-                        {clock(elapsed)} / {clock(LENGTH)}
-                      </span>
-                    </>
-                  )}
-                </span>
-              </span>
-              <button
-                type="button"
-                className={player.control}
-                aria-label={playing ? "Pause" : "Play"}
-                onClick={playing ? pause : play}
-              >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d={playing ? PAUSE : PLAY} />
-                </svg>
-              </button>
-              <button
-                type="button"
-                className={player.control}
-                aria-label="Close player"
-                onClick={close}
-              >
-                <svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-                </svg>
-              </button>
-              <span
-                ref={bar}
-                className={player.bar}
-                style={
-                  { "--progress": elapsed / LENGTH } as React.CSSProperties
-                }
-                aria-hidden="true"
-              />
-              <input
-                type="range"
-                className={player.seek}
-                min={0}
-                max={LENGTH}
-                step={1}
-                value={Math.floor(elapsed)}
-                disabled={state !== "ready"}
-                aria-label="Seek"
-                aria-valuetext={`${clock(elapsed)} of ${clock(LENGTH)}`}
-                onPointerDown={() => {
-                  scrubbing.current = true;
-                }}
-                onChange={(event) => {
-                  const value = Number(event.currentTarget.value);
-                  if (scrubbing.current) show(value);
-                  else seek(value);
-                }}
-                onPointerUp={(event) => {
-                  scrubbing.current = false;
-                  seek(Number(event.currentTarget.value));
-                }}
-                onPointerCancel={() => {
-                  scrubbing.current = false;
-                }}
-              />
-            </section>,
-            document.body,
-          )
-        : null}
-    </>
+      <button
+        type="button"
+        className={player.control}
+        aria-label="Close player"
+        onClick={close}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
+        </svg>
+      </button>
+      <span
+        ref={bar}
+        className={player.bar}
+        style={{ "--progress": elapsed / LENGTH } as React.CSSProperties}
+        aria-hidden="true"
+      />
+      <input
+        type="range"
+        className={player.seek}
+        min={0}
+        max={LENGTH}
+        step={1}
+        value={Math.floor(elapsed)}
+        disabled={state !== "ready"}
+        aria-label="Seek"
+        aria-valuetext={`${clock(elapsed)} of ${clock(LENGTH)}`}
+        onPointerDown={() => {
+          scrubbing.current = true;
+        }}
+        onChange={(event) => {
+          const value = Number(event.currentTarget.value);
+          if (scrubbing.current) show(value);
+          else seek(value);
+        }}
+        onPointerUp={(event) => {
+          scrubbing.current = false;
+          seek(Number(event.currentTarget.value));
+        }}
+        onPointerCancel={() => {
+          scrubbing.current = false;
+        }}
+      />
+    </section>
   );
+
+  return { open, button, panel };
 }

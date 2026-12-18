@@ -58,6 +58,7 @@
 }
 
 .intro {
+  position: relative;
   display: grid;
   gap: 2px;
 }
@@ -218,7 +219,7 @@
   scale: 0.96;
 }
 
-.icon[aria-pressed="true"] {
+.icon[data-active] {
   color: var(--ink);
 }
 
