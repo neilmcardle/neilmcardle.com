@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Incandescent Coil Slider</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="../pod.js"></script>
+  </head>
+  <body>
+    <main class="stage" id="stage">
+      <canvas id="glCanvas" width="1080" height="1080"></canvas>
+      <svg
+        id="demoCursor"
+        class="demo-cursor"
+        width="44"
+        height="44"
+        viewBox="0 0 44 44"
+        aria-hidden="true"
+      >
+        <defs>
+          <filter
+            id="cursorShadow"
+            x="-30%"
+            y="-20%"
+            width="180%"
+            height="180%"
+          >
+            <feDropShadow
+              dx="0"
+              dy="2.5"
+              stdDeviation="2.4"
+              flood-color="#000000"
+              flood-opacity="0.28"
+            />
+          </filter>
+        </defs>
+        <g id="cursorArrow" filter="url(#cursorShadow)">
+          <path
+            d="M9 6 L9 32.5 L15.6 26.3 L20.1 35.5 L24.2 33.5 L19.8 24.4 L28.4 24.4 Z"
+            fill="#111214"
+            stroke="#FFFFFF"
+            stroke-width="2.1"
+            stroke-linejoin="round"
+          />
+        </g>
+      </svg>
+    </main>
+    <script type="module">
+      const fonts = ["500", "600", "700"].flatMap((weight) =>
+        ["Inter", "JetBrains Mono"].map((family) =>
+          document.fonts.load(`${weight} 16px "${family}"`),
+        ),
+      );
+      const patience = new Promise((resolve) => setTimeout(resolve, 1500));
+      await Promise.race([Promise.allSettled(fonts), patience]);
+      await import("./app.js");
+    </script>
+  </body>
+</html>

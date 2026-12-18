@@ -58,6 +58,20 @@ const WORK: Work[] = [
       <img src="/logos/avis-mark-white.png" alt="" className={styles.logo} />
     ),
   },
+  {
+    id: "ui-sandbox",
+    title: "UI Sandbox",
+    line: "Buttons, sliders and levels you can play with",
+    href: "/ui-sandbox",
+    mark: (
+      <svg viewBox="0 0 24 24" className={styles.stroke}>
+        <g transform="rotate(20 12 12)">
+          <rect x="2.5" y="8.5" width="19" height="7" rx="3.5" />
+          <path d="M12 13h5.5" />
+        </g>
+      </svg>
+    ),
+  },
 ];
 
 const ROW = 68;

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HG-01 | Liquid Mercury Tilt Level</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="../pod.js"></script>
+  </head>
+  <body>
+    <main class="stage" id="stage">
+      <canvas id="mainCanvas" width="1080" height="1080"></canvas>
+      <svg
+        id="demoCursor"
+        class="demo-cursor"
+        width="44"
+        height="44"
+        viewBox="0 0 44 44"
+        aria-hidden="true"
+      >
+        <defs>
+          <filter
+            id="cursorShadow"
+            x="-30%"
+            y="-20%"
+            width="180%"
+            height="180%"
+          >
+            <feDropShadow
+              dx="0"
+              dy="2.5"
+              stdDeviation="2.4"
+              flood-color="#000000"
+              flood-opacity="0.28"
+            />
+          </filter>
+        </defs>
+        <g id="cursorRing" filter="url(#cursorShadow)">
+          <circle
+            cx="22"
+            cy="22"
+            r="11.5"
+            fill="rgba(255,255,255,0.22)"
+            stroke="#141518"
+            stroke-width="2.4"
+          />
+          <circle
+            cx="22"
+            cy="22"
+            r="13.8"
+            fill="none"
+            stroke="rgba(255,255,255,0.88)"
+            stroke-width="1.3"
+          />
+          <circle cx="22" cy="22" r="2.2" fill="#141518" />
+        </g>
+      </svg>
+    </main>
+    <script type="module">
+      const fonts = ["500", "600", "700"].flatMap((weight) =>
+        ["Inter", "JetBrains Mono"].map((family) =>
+          document.fonts.load(`${weight} 16px "${family}"`),
+        ),
+      );
+      const patience = new Promise((resolve) => setTimeout(resolve, 1500));
+      await Promise.race([Promise.allSettled(fonts), patience]);
+      await import("./app.js");
+    </script>
+  </body>
+</html>

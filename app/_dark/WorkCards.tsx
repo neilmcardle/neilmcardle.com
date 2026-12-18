@@ -1,8 +1,6 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { media } from "@/lib/media";
+import Film from "./Film";
 import styles from "./work.module.css";
 
 const CARDS = [
@@ -28,44 +26,6 @@ const CARDS = [
     poster: "/work/avis/poster.webp",
   },
 ];
-
-type Card = (typeof CARDS)[number];
-
-function Film({ film, poster }: Pick<Card, "film" | "poster">) {
-  const ref = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !still.matches) {
-          if (!video.src) video.src = film;
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [film]);
-
-  return (
-    <video
-      ref={ref}
-      className={styles.film}
-      poster={poster}
-      muted
-      loop
-      playsInline
-      preload="none"
-      aria-hidden="true"
-    />
-  );
-}
 
 export default function WorkCards() {
   return (
