@@ -97,7 +97,14 @@ const KEPT_PAGES = new Set([
   "/explorations/adams-chart",
   "/explorations/adams-chart/",
 ]);
-const KEPT_PREFIXES = ["/_next/", "/api/", "/auth/", "/make-ebook", "/start"];
+const KEPT_PREFIXES = [
+  "/_next/",
+  "/api/",
+  "/auth/",
+  "/make-ebook",
+  "/start",
+  "/ui-sandbox/",
+];
 
 function isKept(pathname: string) {
   if (KEPT_PAGES.has(pathname)) return true;
