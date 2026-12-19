@@ -7,21 +7,21 @@ import Shell from "./Shell";
 import { CONTROLS } from "./controls";
 import styles from "./controls.module.css";
 
-const title = "UI Sandbox · Neil McArdle";
+const title = "Tactile UI · Neil McArdle";
 const description =
-  "Physical interface controls you can play with, from a mercury spirit level to a charged dome.";
+  "Working interface controls made of mercury, frost, heat and static.";
 
 export const metadata: Metadata = {
   title,
   description,
-  ...share({ title, description, path: "/ui-sandbox" }),
+  ...share({ title, description, path: "/tactile-ui" }),
 };
 
 export const viewport: Viewport = { themeColor: "#0d0d0c" };
 
 export default function Page() {
   return (
-    <Shell title="UI Sandbox" back={{ href: "/", label: "Back" }}>
+    <Shell title="Tactile UI" back={{ href: "/", label: "Back" }}>
       <ul className={styles.grid}>
         {CONTROLS.map((control, index) => (
           <li
@@ -29,7 +29,7 @@ export default function Page() {
             className={`${cards.item} ${styles[control.shape]}`}
             style={{ "--i": index } as React.CSSProperties}
           >
-            <Link href={`/ui-sandbox/${control.slug}`} className={cards.card}>
+            <Link href={`/tactile-ui/${control.slug}`} className={cards.card}>
               <span className={`${cards.frame} ${styles.frame}`}>
                 <Film film={control.film} poster={control.poster} />
               </span>

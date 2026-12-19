@@ -103,7 +103,7 @@ const KEPT_PREFIXES = [
   "/auth/",
   "/make-ebook",
   "/start",
-  "/ui-sandbox/",
+  "/tactile-ui/",
 ];
 
 function isKept(pathname: string) {

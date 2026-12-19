@@ -19,6 +19,15 @@ const BTNS = [
   { id: "zero", label: "ZERO", x: 540, y: BTN_Y, w: 148, h: 64, r: 32 },
   { id: "tiltR", label: "TILT R", x: 736, y: BTN_Y, w: 164, h: 64, r: 32 },
 ];
+const ROOMY = { readY: 790, readSize: 42, labelSize: 15 };
+const COMPACT = { readY: 746, readSize: 68, labelSize: 42 };
+const ROOMY_BTNS = BTNS.map((b) => ({ ...b }));
+const COMPACT_BTNS = [
+  { x: 194, y: 914, w: 316, h: 148, r: 74 },
+  { x: 540, y: 914, w: 316, h: 148, r: 74 },
+  { x: 886, y: 914, w: 316, h: 148, r: 74 },
+];
+let panel = ROOMY;
 
 const MAX_TILT_DEG = 22.5;
 const DEG2RAD = Math.PI / 180;
@@ -2192,14 +2201,14 @@ function drawFrontGlassAndEtchings() {
 }
 
 function drawStudioReadoutAndPills() {
-  const readY = 790;
+  const { readY, readSize, labelSize } = panel;
   const degStr =
     (state.tiltDeg >= 0.05 ? "+" : state.tiltDeg <= -0.05 ? "" : "") +
     state.tiltDeg.toFixed(1) +
     "°";
 
   ctx.save();
-  ctx.font = '700 42px "JetBrains Mono", "Inter", monospace';
+  ctx.font = `700 ${readSize}px "JetBrains Mono", "Inter", monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   try {
@@ -2259,7 +2268,7 @@ function drawStudioReadoutAndPills() {
     ctx.roundRect(x0 + 1.5, capY + 1.2, b.w - 3, b.h - 3, b.r - 1);
     ctx.stroke();
 
-    ctx.font = '700 15px "Inter", sans-serif';
+    ctx.font = `700 ${labelSize}px "Inter", sans-serif`;
     ctx.fillStyle = "#16181C";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -2368,7 +2377,18 @@ function hitBtn(x, y) {
   return null;
 }
 
+function fitPanel() {
+  const compact = mainCanvas.clientWidth > 0 && mainCanvas.clientWidth < 480;
+  panel = compact ? COMPACT : ROOMY;
+  (compact ? COMPACT_BTNS : ROOMY_BTNS).forEach((size, i) =>
+    Object.assign(BTNS[i], size),
+  );
+}
+
 if (!isCapture) {
+  fitPanel();
+  new ResizeObserver(fitPanel).observe(mainCanvas);
+
   mainCanvas.addEventListener("pointerdown", (ev) => {
     foley.ensure();
     const [x, y] = toCanvasXY(ev);

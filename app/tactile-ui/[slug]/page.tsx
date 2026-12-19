@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    ...share({ title, description, path: `/ui-sandbox/${slug}` }),
+    ...share({ title, description, path: `/tactile-ui/${slug}` }),
   };
 }
 
@@ -40,7 +40,7 @@ export default async function Page({ params }: Props) {
   return (
     <Shell
       title={control.title}
-      back={{ href: "/ui-sandbox", label: "UI Sandbox" }}
+      back={{ href: "/tactile-ui", label: "Tactile UI" }}
     >
       <div className={styles.stage}>
         <iframe
@@ -50,7 +50,7 @@ export default async function Page({ params }: Props) {
         />
       </div>
       <Link
-        href={`/ui-sandbox/${next.slug}`}
+        href={`/tactile-ui/${next.slug}`}
         className={`${dark.more} ${styles.next}`}
       >
         {next.title}

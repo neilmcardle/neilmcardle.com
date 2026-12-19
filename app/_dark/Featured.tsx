@@ -59,10 +59,10 @@ const WORK: Work[] = [
     ),
   },
   {
-    id: "ui-sandbox",
-    title: "UI Sandbox",
-    line: "Buttons, sliders and levels you can play with",
-    href: "/ui-sandbox",
+    id: "tactile-ui",
+    title: "Tactile UI",
+    line: "Controls made of mercury, frost, heat and static",
+    href: "/tactile-ui",
     mark: (
       <svg viewBox="0 0 24 24" className={styles.stroke}>
         <g transform="rotate(20 12 12)">

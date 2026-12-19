@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { CONTROLS } from "./ui-sandbox/controls";
+import { CONTROLS } from "./tactile-ui/controls";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://neilmcardle.com";
@@ -26,8 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       "/work/makeebook",
       "/writing/history-of-design-tools",
       "/explorations/history-of-ui",
-      "/ui-sandbox",
-      ...CONTROLS.map((control) => `/ui-sandbox/${control.slug}`),
+      "/tactile-ui",
+      ...CONTROLS.map((control) => `/tactile-ui/${control.slug}`),
     ].map((path) => ({
       url: `${base}${path}`,
       lastModified: now,

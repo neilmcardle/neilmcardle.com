@@ -99,6 +99,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/ui-sandbox/:path*",
+        destination: "/tactile-ui/:path*",
+        permanent: true,
+      },
+      {
         source: "/next",
         destination: "/",
         permanent: true,
